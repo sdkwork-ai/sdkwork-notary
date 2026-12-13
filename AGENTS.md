@@ -63,6 +63,7 @@ Use dynamic progressive loading:
 6. Inspect implementation files only after the relevant dictionary entries are clear.
 
 Language-specific specs are on-demand; do not eagerly load Rust, TypeScript, and frontend specs for unrelated work.
+- Certificate/TLS/HTTPS changes: `../sdkwork-specs/CERTIFICATE_SPEC.md`, `../sdkwork-specs/NGINX_SPEC.md`, and `../sdkwork-specs/SDKWORK_WEBSERVER_SPEC.md`; generate and verify with `../sdkwork-specs/bin/cert-generate.sh` and `../sdkwork-specs/bin/cert-verify.sh`.
 
 ## Required Specs By Task Type
 

@@ -10,9 +10,16 @@
     "domain": "notary",
     "capability": "notary",
     "surface": "library",
-    "languages": ["rust", "typescript"],
+    "languages": [
+      "rust",
+      "typescript"
+    ],
     "generated": false,
-    "manifests": ["Cargo.toml", "package.json", "agent.app.config.json"]
+    "manifests": [
+      "Cargo.toml",
+      "package.json",
+      "agent.app.config.json"
+    ]
   },
   "canonicalSpecs": [
     {
@@ -54,6 +61,11 @@
       "file": "OBSERVABILITY_SPEC.md",
       "path": "../sdkwork-specs/OBSERVABILITY_SPEC.md",
       "purpose": "Structured logging and operational diagnostics."
+    },
+    {
+      "file": "CERTIFICATE_SPEC.md",
+      "path": "../sdkwork-specs/CERTIFICATE_SPEC.md",
+      "purpose": "Certificate inventory, wildcard coverage key, issuance, renewal, and TLS serving rules."
     }
   ],
   "contracts": {
@@ -70,13 +82,17 @@
       "@sdkwork/notary-app-sdk",
       "@sdkwork/notary-backend-sdk"
     ],
-    "events": ["notary.case.submitted"],
+    "events": [
+      "notary.case.submitted"
+    ],
     "configKeys": [
       "NOTARY_PII_VAULT_KEY",
       "SDKWORK_NOTARY_ENVIRONMENT"
     ]
   },
   "verification": {
-    "commands": ["pnpm verify"]
+    "commands": [
+      "pnpm verify"
+    ]
   }
 }
