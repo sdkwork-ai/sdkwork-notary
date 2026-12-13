@@ -116,7 +116,7 @@ pub async fn ensure_notary_business_open(
 
     ports
         .repository
-        .upsert_organization_profile(organization_id, &drive_space_id, "notary")
+        .upsert_organization_profile(&context.tenant_id, organization_id, &drive_space_id, "notary")
         .await
 }
 
@@ -148,7 +148,7 @@ pub async fn create_notary_case(
 
     if let Some(existing) = ports
         .repository
-        .get_case_by_idempotency_key(&command.idempotency_key)
+        .get_case_by_idempotency_key(&context.tenant_id, &command.idempotency_key)
         .await?
     {
         ensure_case_access(context, &existing)?;
@@ -178,7 +178,7 @@ pub async fn create_notary_case(
 
     let profile = ports
         .repository
-        .get_organization_profile(&command.organization_id)
+        .get_organization_profile(&context.tenant_id, &command.organization_id)
         .await?
         .ok_or_else(|| NotaryServiceError::not_found("notary business is not open"))?;
 
@@ -232,6 +232,7 @@ pub async fn create_notary_case(
 
     let now = now_iso8601();
     let record = NotaryCaseRecord {
+        tenant_id: context.tenant_id.clone(),
         case_id: case_id.clone(),
         case_no: build_case_no(&order.order_item_id),
         organization_id: command.organization_id.clone(),
@@ -277,6 +278,7 @@ pub async fn create_notary_case(
         if let Err(error) = ports
             .repository
             .insert_party(
+                &context.tenant_id,
                 &inserted.case_id,
                 party,
                 &inserted.order_id,
@@ -285,7 +287,10 @@ pub async fn create_notary_case(
             )
             .await
         {
-            let _ = ports.repository.delete_case(&inserted.case_id).await;
+            let _ = ports
+                .repository
+                .delete_case(&context.tenant_id, &inserted.case_id)
+                .await;
             let _ = ports
                 .drive
                 .delete_case_folder(&folder_node_id, &folder_space_id, &folder_space_type)
@@ -299,7 +304,7 @@ pub async fn create_notary_case(
     }
     ports
         .repository
-        .append_event(&inserted.case_id, "notary.case.submitted")
+        .append_event(&context.tenant_id, &inserted.case_id, "notary.case.submitted")
         .await?;
 
     Ok(inserted)
@@ -368,7 +373,10 @@ pub async fn handle_notary_app_operation_with_metadata(
             let organization_id = report_organization_id(context, &body)?;
             let statistics = ports
                 .repository
-                .get_dashboard_statistics(NotaryDashboardStatisticsQuery { organization_id })
+                .get_dashboard_statistics(NotaryDashboardStatisticsQuery {
+                    tenant_id: context.tenant_id.clone(),
+                    organization_id,
+                })
                 .await?;
             Ok(notary_statistics_to_value(&statistics))
         }
@@ -377,7 +385,8 @@ pub async fn handle_notary_app_operation_with_metadata(
             let organization_id = report_organization_id(context, &body)?;
             let month =
                 string_field(&body, &["month"]).unwrap_or_else(|| now_iso8601()[..7].to_string());
-            let query = NotaryMonthlyCaseCountQuery::new(organization_id, month)?;
+            let query =
+                NotaryMonthlyCaseCountQuery::new(context.tenant_id.clone(), organization_id, month)?;
             let month = query.month().to_string();
             let count = ports.repository.count_cases_for_month(query).await?;
             monthly_report_to_value(&month, count.count, &body, ports).await
@@ -399,6 +408,7 @@ pub async fn handle_notary_app_operation_with_metadata(
             let page = ports
                 .repository
                 .list_cases(NotaryCaseListQuery {
+                    tenant_id: context.tenant_id.clone(),
                     organization_id,
                     status: string_field(&body, &["status"]).map(|value| status_to_storage(&value)),
                     sku_id: string_field(&body, &["skuId", "sku_id"]),
@@ -467,6 +477,7 @@ pub async fn handle_notary_app_operation_with_metadata(
             let record = ports
                 .repository
                 .update_case(NotaryCaseUpdateCommand {
+                    tenant_id: context.tenant_id.clone(),
                     case_id: case_id.to_string(),
                     expected_version,
                     title: None,
@@ -492,6 +503,7 @@ pub async fn handle_notary_app_operation_with_metadata(
             let record = ports
                 .repository
                 .update_case(NotaryCaseUpdateCommand {
+                    tenant_id: context.tenant_id.clone(),
                     case_id: case_id.to_string(),
                     expected_version: version_field(&body)?.unwrap_or(current.version),
                     title: None,
@@ -515,6 +527,7 @@ pub async fn handle_notary_app_operation_with_metadata(
             let record = ports
                 .repository
                 .update_case(NotaryCaseUpdateCommand {
+                    tenant_id: context.tenant_id.clone(),
                     case_id: case_id.to_string(),
                     expected_version: version_field(&body)?.unwrap_or(current.version),
                     title: None,
@@ -538,6 +551,7 @@ pub async fn handle_notary_app_operation_with_metadata(
             let page = ports
                 .repository
                 .list_parties(NotaryPartyListQuery {
+                    tenant_id: context.tenant_id.clone(),
                     case_id: case_id.to_string(),
                     page_size,
                     cursor: string_field(&body, &["cursor"]),
@@ -559,6 +573,7 @@ pub async fn handle_notary_app_operation_with_metadata(
             ports
                 .repository
                 .insert_party(
+                    &context.tenant_id,
                     &record.case_id,
                     &party,
                     &record.order_id,
@@ -568,9 +583,9 @@ pub async fn handle_notary_app_operation_with_metadata(
                 .await?;
             ports
                 .repository
-                .append_event(&record.case_id, "notary.party.created")
+                .append_event(&context.tenant_id, &record.case_id, "notary.party.created")
                 .await?;
-            let parties = list_all_parties(&record.case_id, ports).await?;
+            let parties = list_all_parties(&context.tenant_id, &record.case_id, ports).await?;
             let created = parties
                 .last()
                 .ok_or_else(|| NotaryServiceError::storage("party missing after create"))?;
@@ -582,11 +597,16 @@ pub async fn handle_notary_app_operation_with_metadata(
             load_mutable_case_for_staff(context, ports, &case_id).await?;
             let party = ports
                 .repository
-                .update_party(party_update_command_from_body(&case_id, &party_id, &body))
+                .update_party(party_update_command_from_body(
+                    &context.tenant_id,
+                    &case_id,
+                    &party_id,
+                    &body,
+                ))
                 .await?;
             ports
                 .repository
-                .append_event(&case_id, "notary.party.updated")
+                .append_event(&context.tenant_id, &case_id, "notary.party.updated")
                 .await?;
             Ok(party_record_to_value(&party))
         }
@@ -594,10 +614,13 @@ pub async fn handle_notary_app_operation_with_metadata(
             let case_id = path_param(&path_params, "caseId")?;
             let party_id = path_param(&path_params, "partyId")?;
             load_mutable_case_for_staff(context, ports, case_id).await?;
-            ports.repository.remove_party(case_id, party_id).await?;
             ports
                 .repository
-                .append_event(case_id, "notary.party.removed")
+                .remove_party(&context.tenant_id, case_id, party_id)
+                .await?;
+            ports
+                .repository
+                .append_event(&context.tenant_id, case_id, "notary.party.removed")
                 .await?;
             Ok(Value::Null)
         }
@@ -619,6 +642,7 @@ pub async fn handle_notary_app_operation_with_metadata(
             let party = ports
                 .repository
                 .update_party(NotaryPartyUpdateCommand {
+                    tenant_id: context.tenant_id.clone(),
                     case_id: case_id.clone(),
                     party_id,
                     name: None,
@@ -630,7 +654,7 @@ pub async fn handle_notary_app_operation_with_metadata(
                 .await?;
             ports
                 .repository
-                .append_event(&case_id, "notary.party.signature_attached")
+                .append_event(&context.tenant_id, &case_id, "notary.party.signature_attached")
                 .await?;
             Ok(party_record_to_value(&party))
         }
@@ -691,7 +715,7 @@ pub async fn handle_notary_app_operation_with_metadata(
             let document = file_create_to_document_value(&body, &record)?;
             ports
                 .repository
-                .append_event(&record.case_id, "notary.case.file_attached")
+                .append_event(&context.tenant_id, &record.case_id, "notary.case.file_attached")
                 .await?;
             Ok(document)
         }
@@ -724,7 +748,11 @@ pub async fn handle_notary_app_operation_with_metadata(
                 .await?;
             ports
                 .repository
-                .append_event(&record.case_id, "notary.case.download_package_requested")
+                .append_event(
+                    &context.tenant_id,
+                    &record.case_id,
+                    "notary.case.download_package_requested",
+                )
                 .await?;
             Ok(download_package_to_value(&package))
         }
@@ -736,6 +764,7 @@ pub async fn handle_notary_app_operation_with_metadata(
             let page = ports
                 .repository
                 .list_events(NotaryCaseEventListQuery {
+                    tenant_id: context.tenant_id.clone(),
                     case_id: case_id.to_string(),
                     page_size,
                     cursor: string_field(&body, &["cursor"]),
@@ -814,6 +843,7 @@ pub async fn handle_notary_backend_operation(
             let page = ports
                 .repository
                 .list_organization_profiles(
+                    &context.tenant_id,
                     Some(organization_id.as_str()),
                     page_size,
                     string_field(&body, &["cursor"]).as_deref(),
@@ -833,7 +863,7 @@ pub async fn handle_notary_backend_operation(
             ensure_organization_scope(context, organization_id)?;
             let profile = ports
                 .repository
-                .get_organization_profile(organization_id)
+                .get_organization_profile(&context.tenant_id, organization_id)
                 .await?
                 .ok_or_else(|| {
                     NotaryServiceError::not_found("notary organization profile not found")
@@ -850,6 +880,7 @@ pub async fn handle_notary_backend_operation(
             let profile = ports
                 .repository
                 .update_organization_profile(NotaryOrganizationProfileUpdateCommand {
+                    tenant_id: context.tenant_id.clone(),
                     organization_id,
                     status,
                     settings: body.get("settings").cloned(),
@@ -912,11 +943,11 @@ pub async fn handle_notary_backend_operation(
             load_mutable_case_for_staff(context, ports, &case_id).await?;
             ports
                 .repository
-                .release_assignment(&case_id, &assignment_id)
+                .release_assignment(&context.tenant_id, &case_id, &assignment_id)
                 .await?;
             ports
                 .repository
-                .append_event(&case_id, "notary.case.assignment_released")
+                .append_event(&context.tenant_id, &case_id, "notary.case.assignment_released")
                 .await?;
             Ok(Value::Null)
         }
@@ -944,6 +975,7 @@ async fn list_backend_cases(
     let page = ports
         .repository
         .list_cases(NotaryCaseListQuery {
+            tenant_id: context.tenant_id.clone(),
             organization_id,
             status: string_field(body, &["status"]).map(|value| status_to_storage(&value)),
             sku_id: None,
@@ -986,6 +1018,7 @@ async fn create_case_assignment(
     let assignment = ports
         .repository
         .insert_assignment(NotaryCaseAssignmentCommand {
+            tenant_id: context.tenant_id.clone(),
             case_id: case_id.clone(),
             organization_id: record.organization_id,
             organization_membership_id,
@@ -996,7 +1029,7 @@ async fn create_case_assignment(
         .await?;
     ports
         .repository
-        .append_event(&case_id, "notary.case.assignment_created")
+        .append_event(&context.tenant_id, &case_id, "notary.case.assignment_created")
         .await?;
     Ok(assignment_record_to_value(&assignment, Some(display_name)))
 }
@@ -1069,7 +1102,7 @@ async fn retrieve_notary_access(
 
     let profile = ports
         .repository
-        .get_organization_profile(&organization_id)
+        .get_organization_profile(&context.tenant_id, &organization_id)
         .await?;
     let profile_active = profile
         .as_ref()
@@ -1444,7 +1477,7 @@ async fn load_case_for_context(
 ) -> Result<NotaryCaseRecord, NotaryServiceError> {
     let record = ports
         .repository
-        .get_case(case_id)
+        .get_case(&context.tenant_id, case_id)
         .await?
         .ok_or_else(|| NotaryServiceError::not_found("notary case not found"))?;
     ensure_case_access(context, &record)?;
@@ -1471,6 +1504,11 @@ fn ensure_case_access(
     context: &NotaryRuntimeContext,
     record: &NotaryCaseRecord,
 ) -> Result<(), NotaryServiceError> {
+    if record.tenant_id != context.tenant_id {
+        return Err(NotaryServiceError::unauthorized(
+            "tenant scope does not match request context",
+        ));
+    }
     ensure_organization_scope(context, &record.organization_id)
 }
 
@@ -1602,6 +1640,7 @@ async fn update_case_from_body(
     let record = ports
         .repository
         .update_case(NotaryCaseUpdateCommand {
+            tenant_id: context.tenant_id.clone(),
             case_id: case_id.to_string(),
             expected_version: version_field(body)?.unwrap_or(current.version),
             title: string_field(body, &["title"]),
@@ -1682,11 +1721,13 @@ fn party_command_from_value(
 }
 
 fn party_update_command_from_body(
+    tenant_id: &str,
     case_id: &str,
     party_id: &str,
     body: &Value,
 ) -> NotaryPartyUpdateCommand {
     NotaryPartyUpdateCommand {
+        tenant_id: tenant_id.to_string(),
         case_id: case_id.to_string(),
         party_id: party_id.to_string(),
         name: string_field(body, &["name"]),
@@ -1909,6 +1950,7 @@ fn case_record_to_value(record: &NotaryCaseRecord) -> Value {
 }
 
 async fn list_all_parties(
+    tenant_id: &str,
     case_id: &str,
     ports: &NotaryRuntimePorts<'_>,
 ) -> Result<Vec<NotaryPartyRecord>, NotaryServiceError> {
@@ -1918,6 +1960,7 @@ async fn list_all_parties(
         let page = ports
             .repository
             .list_parties(NotaryPartyListQuery {
+                tenant_id: tenant_id.to_string(),
                 case_id: case_id.to_string(),
                 page_size: NOTARY_MAX_LIST_PAGE_SIZE,
                 cursor: cursor.clone(),
@@ -1939,8 +1982,8 @@ async fn case_detail_to_value(
     record: &NotaryCaseRecord,
     ports: &NotaryRuntimePorts<'_>,
 ) -> Result<Value, NotaryServiceError> {
-    let parties = list_all_parties(&record.case_id, ports).await?;
-    let events = list_all_case_events(&record.case_id, ports).await?;
+    let parties = list_all_parties(&record.tenant_id, &record.case_id, ports).await?;
+    let events = list_all_case_events(&record.tenant_id, &record.case_id, ports).await?;
     let files = list_all_case_drive_files(record, ports).await?;
     let mut value = case_record_to_value(record);
     if let Some(object) = value.as_object_mut() {
@@ -1996,6 +2039,7 @@ async fn list_all_case_drive_files(
 }
 
 async fn list_all_case_events(
+    tenant_id: &str,
     case_id: &str,
     ports: &NotaryRuntimePorts<'_>,
 ) -> Result<Vec<NotaryCaseEventRecord>, NotaryServiceError> {
@@ -2005,6 +2049,7 @@ async fn list_all_case_events(
         let page = ports
             .repository
             .list_events(NotaryCaseEventListQuery {
+                tenant_id: tenant_id.to_string(),
                 case_id: case_id.to_string(),
                 page_size: NOTARY_MAX_LIST_PAGE_SIZE,
                 cursor: cursor.clone(),
@@ -2186,7 +2231,7 @@ async fn create_party_video_invite(
     ports: &NotaryRuntimePorts<'_>,
 ) -> Result<Value, NotaryServiceError> {
     let record = load_mutable_case_for_staff(context, ports, case_id).await?;
-    let parties = list_all_parties(case_id, ports).await?;
+    let parties = list_all_parties(&context.tenant_id, case_id, ports).await?;
     let party = parties
         .iter()
         .find(|party| party.party_id == party_id && party.status != "removed")
@@ -2210,7 +2255,7 @@ async fn create_party_video_invite(
 
     ports
         .repository
-        .append_event(&record.case_id, "notary.party.video_invite.created")
+        .append_event(&context.tenant_id, &record.case_id, "notary.party.video_invite.created")
         .await?;
 
     Ok(json!({
@@ -2236,7 +2281,7 @@ async fn create_party_signature_invite(
     ports: &NotaryRuntimePorts<'_>,
 ) -> Result<Value, NotaryServiceError> {
     let record = load_mutable_case_for_staff(context, ports, case_id).await?;
-    let parties = list_all_parties(case_id, ports).await?;
+    let parties = list_all_parties(&context.tenant_id, case_id, ports).await?;
     let party = parties
         .iter()
         .find(|party| party.party_id == party_id && party.status != "removed")
@@ -2260,7 +2305,7 @@ async fn create_party_signature_invite(
 
     ports
         .repository
-        .append_event(&record.case_id, "notary.party.signature_invite.created")
+        .append_event(&context.tenant_id, &record.case_id, "notary.party.signature_invite.created")
         .await?;
 
     Ok(json!({

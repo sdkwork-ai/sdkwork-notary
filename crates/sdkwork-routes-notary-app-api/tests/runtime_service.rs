@@ -205,6 +205,7 @@ impl RecordingNotaryRepository {
 impl NotaryCaseRepositoryPort for RecordingNotaryRepository {
     async fn upsert_organization_profile(
         &self,
+        _tenant_id: &str,
         organization_id: &str,
         drive_space_id: &str,
         drive_space_type: &str,
@@ -222,6 +223,7 @@ impl NotaryCaseRepositoryPort for RecordingNotaryRepository {
 
     async fn get_organization_profile(
         &self,
+        _tenant_id: &str,
         _organization_id: &str,
     ) -> Result<Option<NotaryOrganizationProfile>, NotaryServiceError> {
         Ok(self.inner.lock().unwrap().profile.clone())
@@ -236,12 +238,13 @@ impl NotaryCaseRepositoryPort for RecordingNotaryRepository {
         Ok(record)
     }
 
-    async fn delete_case(&self, _case_id: &str) -> Result<(), NotaryServiceError> {
+    async fn delete_case(&self, _tenant_id: &str, _case_id: &str) -> Result<(), NotaryServiceError> {
         Ok(())
     }
 
     async fn insert_party(
         &self,
+        _tenant_id: &str,
         _case_id: &str,
         _party: &NotaryPartyCommand,
         _order_id: &str,
@@ -253,6 +256,7 @@ impl NotaryCaseRepositoryPort for RecordingNotaryRepository {
 
     async fn append_event(
         &self,
+        _tenant_id: &str,
         _case_id: &str,
         _event_type: &str,
     ) -> Result<(), NotaryServiceError> {
@@ -261,6 +265,7 @@ impl NotaryCaseRepositoryPort for RecordingNotaryRepository {
 
     async fn get_case(
         &self,
+        _tenant_id: &str,
         case_id: &str,
     ) -> Result<Option<NotaryCaseRecord>, NotaryServiceError> {
         Ok(self
@@ -275,6 +280,7 @@ impl NotaryCaseRepositoryPort for RecordingNotaryRepository {
 
     async fn get_case_by_idempotency_key(
         &self,
+        _tenant_id: &str,
         idempotency_key: &str,
     ) -> Result<Option<NotaryCaseRecord>, NotaryServiceError> {
         Ok(self

@@ -20,25 +20,20 @@ use crate::repository_support::*;
 #[derive(Clone, Debug)]
 pub struct PostgresNotaryCaseRepository {
     pool: PgPool,
-    tenant_id: String,
     actor_user_id: String,
 }
 
 impl PostgresNotaryCaseRepository {
-    pub fn new(
-        pool: PgPool,
-        tenant_id: impl Into<String>,
-        actor_user_id: impl Into<String>,
-    ) -> Self {
+    pub fn new(pool: PgPool, actor_user_id: impl Into<String>) -> Self {
         Self {
             pool,
-            tenant_id: tenant_id.into(),
             actor_user_id: actor_user_id.into(),
         }
     }
 
     pub async fn upsert_organization_profile(
         &self,
+        tenant_id: &str,
         organization_id: &str,
         drive_space_id: &str,
         drive_space_type: &str,
@@ -75,7 +70,7 @@ impl PostgresNotaryCaseRepository {
             "#,
         )
         .bind(format!("notary-profile-{organization_id}"))
-        .bind(&self.tenant_id)
+        .bind(tenant_id)
         .bind(organization_id)
         .bind(drive_space_id)
         .bind(drive_space_type)
@@ -94,6 +89,7 @@ impl PostgresNotaryCaseRepository {
 
     pub async fn get_organization_profile(
         &self,
+        tenant_id: &str,
         organization_id: &str,
     ) -> Result<Option<NotaryOrganizationProfile>, NotaryServiceError> {
         let row = sqlx::query(
@@ -105,7 +101,7 @@ impl PostgresNotaryCaseRepository {
             LIMIT 1
             "#,
         )
-        .bind(&self.tenant_id)
+        .bind(tenant_id)
         .bind(organization_id)
         .fetch_optional(&self.pool)
         .await
@@ -116,6 +112,7 @@ impl PostgresNotaryCaseRepository {
 
     pub async fn list_organization_profiles(
         &self,
+        tenant_id: &str,
         organization_id: Option<&str>,
         page_size: i64,
         cursor: Option<&str>,
@@ -142,7 +139,7 @@ impl PostgresNotaryCaseRepository {
             LIMIT $5
             "#,
         )
-        .bind(&self.tenant_id)
+        .bind(tenant_id)
         .bind(organization_id)
         .bind(cursor_updated_at.as_deref())
         .bind(cursor_id.as_deref())
@@ -206,7 +203,7 @@ impl PostgresNotaryCaseRepository {
               AND organization_id = $2
             "#,
         )
-        .bind(&self.tenant_id)
+        .bind(&command.tenant_id)
         .bind(&command.organization_id)
         .bind(command.status.as_deref())
         .bind(settings_json.as_deref())
@@ -221,7 +218,7 @@ impl PostgresNotaryCaseRepository {
             ));
         }
 
-        self.get_organization_profile(&command.organization_id)
+        self.get_organization_profile(&command.tenant_id, &command.organization_id)
             .await?
             .ok_or_else(|| NotaryServiceError::not_found("notary organization profile not found"))
     }
@@ -276,7 +273,7 @@ impl PostgresNotaryCaseRepository {
             "#,
         )
         .bind(&record.case_id)
-        .bind(&self.tenant_id)
+        .bind(&record.tenant_id)
         .bind(&record.organization_id)
         .bind(&record.case_no)
         .bind(&record.title)
@@ -309,30 +306,34 @@ impl PostgresNotaryCaseRepository {
         Ok(record)
     }
 
-    pub async fn delete_case(&self, case_id: &str) -> Result<(), NotaryServiceError> {
+    pub async fn delete_case(
+        &self,
+        tenant_id: &str,
+        case_id: &str,
+    ) -> Result<(), NotaryServiceError> {
         let mut tx = self.pool.begin().await.map_err(store_error(
             "failed to begin notary case delete transaction",
         ))?;
         sqlx::query("DELETE FROM notary_case_event WHERE tenant_id = $1 AND case_id = $2")
-            .bind(&self.tenant_id)
+            .bind(tenant_id)
             .bind(case_id)
             .execute(&mut *tx)
             .await
             .map_err(store_error("failed to delete notary case events"))?;
         sqlx::query("DELETE FROM notary_case_assignment WHERE tenant_id = $1 AND case_id = $2")
-            .bind(&self.tenant_id)
+            .bind(tenant_id)
             .bind(case_id)
             .execute(&mut *tx)
             .await
             .map_err(store_error("failed to delete notary case assignments"))?;
         sqlx::query("DELETE FROM notary_party WHERE tenant_id = $1 AND case_id = $2")
-            .bind(&self.tenant_id)
+            .bind(tenant_id)
             .bind(case_id)
             .execute(&mut *tx)
             .await
             .map_err(store_error("failed to delete notary case parties"))?;
         sqlx::query("DELETE FROM notary_case WHERE tenant_id = $1 AND id = $2")
-            .bind(&self.tenant_id)
+            .bind(tenant_id)
             .bind(case_id)
             .execute(&mut *tx)
             .await
@@ -345,6 +346,7 @@ impl PostgresNotaryCaseRepository {
 
     pub async fn insert_party(
         &self,
+        tenant_id: &str,
         case_id: &str,
         party: &NotaryPartyCommand,
         order_id: &str,
@@ -352,11 +354,11 @@ impl PostgresNotaryCaseRepository {
         sku_id: &str,
     ) -> Result<(), NotaryServiceError> {
         let case = self
-            .get_case(case_id)
+            .get_case(tenant_id, case_id)
             .await?
             .ok_or_else(|| NotaryServiceError::not_found("notary case not found"))?;
-        let next_order = next_party_sort_order(&self.pool, &self.tenant_id, case_id).await?;
-        let vault = PiiVault::for_tenant(&self.tenant_id)?;
+        let next_order = next_party_sort_order(&self.pool, tenant_id, case_id).await?;
+        let vault = PiiVault::for_tenant(tenant_id)?;
         let identity_hash = identity_fingerprint(&party.identity_no);
         let identity_no_encrypted = vault.encrypt(&party.identity_no)?;
         let identity_no_last4 = last4(&party.identity_no);
@@ -393,7 +395,7 @@ impl PostgresNotaryCaseRepository {
             "#,
         )
         .bind(format!("party-{case_id}-{next_order}"))
-        .bind(&self.tenant_id)
+        .bind(tenant_id)
         .bind(&case.organization_id)
         .bind(case_id)
         .bind(order_id)
@@ -417,14 +419,15 @@ impl PostgresNotaryCaseRepository {
 
     pub async fn append_event(
         &self,
+        tenant_id: &str,
         case_id: &str,
         event_type: &str,
     ) -> Result<(), NotaryServiceError> {
         let case = self
-            .get_case(case_id)
+            .get_case(tenant_id, case_id)
             .await?
             .ok_or_else(|| NotaryServiceError::not_found("notary case not found"))?;
-        let next_order = next_event_order(&self.pool, &self.tenant_id, case_id).await?;
+        let next_order = next_event_order(&self.pool, tenant_id, case_id).await?;
 
         sqlx::query(
             r#"
@@ -443,7 +446,7 @@ impl PostgresNotaryCaseRepository {
             "#,
         )
         .bind(format!("event-{case_id}-{next_order}"))
-        .bind(&self.tenant_id)
+        .bind(tenant_id)
         .bind(&case.organization_id)
         .bind(case_id)
         .bind(event_type)
@@ -459,11 +462,13 @@ impl PostgresNotaryCaseRepository {
 
     pub async fn get_case(
         &self,
+        tenant_id: &str,
         case_id: &str,
     ) -> Result<Option<NotaryCaseRecord>, NotaryServiceError> {
         let row = sqlx::query(
             r#"
             SELECT
+                tenant_id,
                 id,
                 case_no,
                 organization_id,
@@ -495,7 +500,7 @@ impl PostgresNotaryCaseRepository {
             LIMIT 1
             "#,
         )
-        .bind(&self.tenant_id)
+        .bind(tenant_id)
         .bind(case_id)
         .fetch_optional(&self.pool)
         .await
@@ -506,11 +511,13 @@ impl PostgresNotaryCaseRepository {
 
     pub async fn get_case_by_idempotency_key(
         &self,
+        tenant_id: &str,
         idempotency_key: &str,
     ) -> Result<Option<NotaryCaseRecord>, NotaryServiceError> {
         let row = sqlx::query(
             r#"
             SELECT
+                tenant_id,
                 id,
                 case_no,
                 organization_id,
@@ -542,7 +549,7 @@ impl PostgresNotaryCaseRepository {
             LIMIT 1
             "#,
         )
-        .bind(&self.tenant_id)
+        .bind(tenant_id)
         .bind(idempotency_key)
         .fetch_optional(&self.pool)
         .await
@@ -556,6 +563,7 @@ impl PostgresNotaryCaseRepository {
         command: NotaryCaseUpdateCommand,
     ) -> Result<NotaryCaseRecord, NotaryServiceError> {
         let NotaryCaseUpdateCommand {
+            tenant_id,
             case_id,
             expected_version,
             title,
@@ -589,6 +597,7 @@ impl PostgresNotaryCaseRepository {
               AND id = $2
               AND version = $9
             RETURNING
+                tenant_id,
                 id,
                 case_no,
                 organization_id,
@@ -616,7 +625,7 @@ impl PostgresNotaryCaseRepository {
                 updated_at
             "#,
         )
-        .bind(&self.tenant_id)
+        .bind(&tenant_id)
         .bind(&case_id)
         .bind(title.as_deref())
         .bind(remarks.as_deref())
@@ -632,7 +641,7 @@ impl PostgresNotaryCaseRepository {
             let exists: Option<i32> = sqlx::query_scalar(
                 "SELECT version FROM notary_case WHERE tenant_id = $1 AND id = $2 LIMIT 1",
             )
-            .bind(&self.tenant_id)
+            .bind(&tenant_id)
             .bind(&case_id)
             .fetch_optional(&mut *tx)
             .await
@@ -648,7 +657,7 @@ impl PostgresNotaryCaseRepository {
         let next_order: i64 = sqlx::query_scalar(
             "SELECT COUNT(1) + 1 FROM notary_case_event WHERE tenant_id = $1 AND case_id = $2",
         )
-        .bind(&self.tenant_id)
+        .bind(&tenant_id)
         .bind(&case_id)
         .fetch_one(&mut *tx)
         .await
@@ -670,7 +679,7 @@ impl PostgresNotaryCaseRepository {
             "#,
         )
         .bind(format!("event-{case_id}-{next_order}"))
-        .bind(&self.tenant_id)
+        .bind(&tenant_id)
         .bind(&record.organization_id)
         .bind(&case_id)
         .bind(&event_type)
@@ -688,6 +697,7 @@ impl PostgresNotaryCaseRepository {
 
     pub async fn get_party(
         &self,
+        tenant_id: &str,
         case_id: &str,
         party_id: &str,
     ) -> Result<Option<NotaryPartyRecord>, NotaryServiceError> {
@@ -712,7 +722,7 @@ impl PostgresNotaryCaseRepository {
             LIMIT 1
             "#,
         )
-        .bind(&self.tenant_id)
+        .bind(tenant_id)
         .bind(case_id)
         .bind(party_id)
         .fetch_optional(&self.pool)
@@ -726,7 +736,7 @@ impl PostgresNotaryCaseRepository {
         &self,
         command: NotaryPartyUpdateCommand,
     ) -> Result<NotaryPartyRecord, NotaryServiceError> {
-        let vault = PiiVault::for_tenant(&self.tenant_id)?;
+        let vault = PiiVault::for_tenant(&command.tenant_id)?;
         let identity_hash = command
             .identity_no
             .as_ref()
@@ -764,7 +774,7 @@ impl PostgresNotaryCaseRepository {
               AND status = 'active'
             "#,
         )
-        .bind(&self.tenant_id)
+        .bind(&command.tenant_id)
         .bind(&command.case_id)
         .bind(&command.party_id)
         .bind(command.name.as_deref())
@@ -784,13 +794,14 @@ impl PostgresNotaryCaseRepository {
             return Err(NotaryServiceError::not_found("notary party not found"));
         }
 
-        self.get_party(&command.case_id, &command.party_id)
+        self.get_party(&command.tenant_id, &command.case_id, &command.party_id)
             .await?
             .ok_or_else(|| NotaryServiceError::not_found("notary party not found"))
     }
 
     pub async fn remove_party(
         &self,
+        tenant_id: &str,
         case_id: &str,
         party_id: &str,
     ) -> Result<(), NotaryServiceError> {
@@ -807,7 +818,7 @@ impl PostgresNotaryCaseRepository {
               AND status = 'active'
             "#,
         )
-        .bind(&self.tenant_id)
+        .bind(tenant_id)
         .bind(case_id)
         .bind(party_id)
         .bind(now_iso8601())
@@ -860,7 +871,7 @@ impl PostgresNotaryCaseRepository {
             "#,
         )
         .bind(&assignment_id)
-        .bind(&self.tenant_id)
+        .bind(&command.tenant_id)
         .bind(&command.organization_id)
         .bind(&command.case_id)
         .bind(&command.organization_membership_id)
@@ -885,6 +896,7 @@ impl PostgresNotaryCaseRepository {
 
     pub async fn release_assignment(
         &self,
+        tenant_id: &str,
         case_id: &str,
         assignment_id: &str,
     ) -> Result<(), NotaryServiceError> {
@@ -901,7 +913,7 @@ impl PostgresNotaryCaseRepository {
               AND status = 'active'
             "#,
         )
-        .bind(&self.tenant_id)
+        .bind(tenant_id)
         .bind(case_id)
         .bind(assignment_id)
         .bind(now_iso8601())
@@ -949,7 +961,7 @@ impl PostgresNotaryCaseRepository {
               AND ($5 IS NULL OR sku_id = $5)
             "#,
         )
-        .bind(&self.tenant_id)
+        .bind(&query.tenant_id)
         .bind(&query.organization_id)
         .bind(query.status.as_deref())
         .bind(search_pattern.as_deref())
@@ -960,6 +972,7 @@ impl PostgresNotaryCaseRepository {
         let rows = sqlx::query(
             r#"
             SELECT
+                tenant_id,
                 id,
                 case_no,
                 organization_id,
@@ -1006,7 +1019,7 @@ impl PostgresNotaryCaseRepository {
             LIMIT $8
             "#,
         )
-        .bind(&self.tenant_id)
+        .bind(&query.tenant_id)
         .bind(&query.organization_id)
         .bind(query.status.as_deref())
         .bind(search_pattern.as_deref())
@@ -1081,7 +1094,7 @@ impl PostgresNotaryCaseRepository {
             GROUP BY utc_clock.today
             "#,
         )
-        .bind(&self.tenant_id)
+        .bind(&query.tenant_id)
         .bind(&query.organization_id)
         .fetch_optional(&self.pool)
         .await
@@ -1123,7 +1136,7 @@ impl PostgresNotaryCaseRepository {
               AND created_at::timestamptz < month_bounds.next_month_start
             "#,
         )
-        .bind(&self.tenant_id)
+        .bind(query.tenant_id())
         .bind(query.organization_id())
         .bind(query.month())
         .fetch_one(&self.pool)
@@ -1179,7 +1192,7 @@ impl PostgresNotaryCaseRepository {
             LIMIT $5
             "#,
         )
-        .bind(&self.tenant_id)
+        .bind(&query.tenant_id)
         .bind(&query.case_id)
         .bind(cursor_sort_order)
         .bind(cursor_id.as_deref())
@@ -1243,7 +1256,7 @@ impl PostgresNotaryCaseRepository {
             LIMIT $5
             "#,
         )
-        .bind(&self.tenant_id)
+        .bind(&query.tenant_id)
         .bind(&query.case_id)
         .bind(cursor_occurred_at.as_deref())
         .bind(cursor_id.as_deref())
@@ -1319,6 +1332,7 @@ fn case_from_row(row: &sqlx::postgres::PgRow) -> Result<NotaryCaseRecord, Notary
         })?;
 
     Ok(NotaryCaseRecord {
+        tenant_id: string_cell(row, "tenant_id"),
         case_id: string_cell(row, "id"),
         case_no: string_cell(row, "case_no"),
         organization_id: string_cell(row, "organization_id"),
@@ -1386,12 +1400,14 @@ fn string_cell(row: &sqlx::postgres::PgRow, column: &str) -> String {
 impl NotaryCaseRepositoryPort for PostgresNotaryCaseRepository {
     async fn upsert_organization_profile(
         &self,
+        tenant_id: &str,
         organization_id: &str,
         drive_space_id: &str,
         drive_space_type: &str,
     ) -> Result<NotaryOrganizationProfile, NotaryServiceError> {
         PostgresNotaryCaseRepository::upsert_organization_profile(
             self,
+            tenant_id,
             organization_id,
             drive_space_id,
             drive_space_type,
@@ -1401,19 +1417,23 @@ impl NotaryCaseRepositoryPort for PostgresNotaryCaseRepository {
 
     async fn get_organization_profile(
         &self,
+        tenant_id: &str,
         organization_id: &str,
     ) -> Result<Option<NotaryOrganizationProfile>, NotaryServiceError> {
-        PostgresNotaryCaseRepository::get_organization_profile(self, organization_id).await
+        PostgresNotaryCaseRepository::get_organization_profile(self, tenant_id, organization_id)
+            .await
     }
 
     async fn list_organization_profiles(
         &self,
+        tenant_id: &str,
         organization_id: Option<&str>,
         page_size: i64,
         cursor: Option<&str>,
     ) -> Result<NotaryOrganizationProfileListPage, NotaryServiceError> {
         PostgresNotaryCaseRepository::list_organization_profiles(
             self,
+            tenant_id,
             organization_id,
             page_size,
             cursor,
@@ -1435,12 +1455,17 @@ impl NotaryCaseRepositoryPort for PostgresNotaryCaseRepository {
         PostgresNotaryCaseRepository::insert_case(self, record).await
     }
 
-    async fn delete_case(&self, case_id: &str) -> Result<(), NotaryServiceError> {
-        PostgresNotaryCaseRepository::delete_case(self, case_id).await
+    async fn delete_case(
+        &self,
+        tenant_id: &str,
+        case_id: &str,
+    ) -> Result<(), NotaryServiceError> {
+        PostgresNotaryCaseRepository::delete_case(self, tenant_id, case_id).await
     }
 
     async fn insert_party(
         &self,
+        tenant_id: &str,
         case_id: &str,
         party: &NotaryPartyCommand,
         order_id: &str,
@@ -1449,6 +1474,7 @@ impl NotaryCaseRepositoryPort for PostgresNotaryCaseRepository {
     ) -> Result<(), NotaryServiceError> {
         PostgresNotaryCaseRepository::insert_party(
             self,
+            tenant_id,
             case_id,
             party,
             order_id,
@@ -1460,24 +1486,28 @@ impl NotaryCaseRepositoryPort for PostgresNotaryCaseRepository {
 
     async fn append_event(
         &self,
+        tenant_id: &str,
         case_id: &str,
         event_type: &str,
     ) -> Result<(), NotaryServiceError> {
-        PostgresNotaryCaseRepository::append_event(self, case_id, event_type).await
+        PostgresNotaryCaseRepository::append_event(self, tenant_id, case_id, event_type).await
     }
 
     async fn get_case(
         &self,
+        tenant_id: &str,
         case_id: &str,
     ) -> Result<Option<NotaryCaseRecord>, NotaryServiceError> {
-        PostgresNotaryCaseRepository::get_case(self, case_id).await
+        PostgresNotaryCaseRepository::get_case(self, tenant_id, case_id).await
     }
 
     async fn get_case_by_idempotency_key(
         &self,
+        tenant_id: &str,
         idempotency_key: &str,
     ) -> Result<Option<NotaryCaseRecord>, NotaryServiceError> {
-        PostgresNotaryCaseRepository::get_case_by_idempotency_key(self, idempotency_key).await
+        PostgresNotaryCaseRepository::get_case_by_idempotency_key(self, tenant_id, idempotency_key)
+            .await
     }
 
     async fn update_case(
@@ -1494,8 +1524,13 @@ impl NotaryCaseRepositoryPort for PostgresNotaryCaseRepository {
         PostgresNotaryCaseRepository::update_party(self, command).await
     }
 
-    async fn remove_party(&self, case_id: &str, party_id: &str) -> Result<(), NotaryServiceError> {
-        PostgresNotaryCaseRepository::remove_party(self, case_id, party_id).await
+    async fn remove_party(
+        &self,
+        tenant_id: &str,
+        case_id: &str,
+        party_id: &str,
+    ) -> Result<(), NotaryServiceError> {
+        PostgresNotaryCaseRepository::remove_party(self, tenant_id, case_id, party_id).await
     }
 
     async fn insert_assignment(
@@ -1507,10 +1542,12 @@ impl NotaryCaseRepositoryPort for PostgresNotaryCaseRepository {
 
     async fn release_assignment(
         &self,
+        tenant_id: &str,
         case_id: &str,
         assignment_id: &str,
     ) -> Result<(), NotaryServiceError> {
-        PostgresNotaryCaseRepository::release_assignment(self, case_id, assignment_id).await
+        PostgresNotaryCaseRepository::release_assignment(self, tenant_id, case_id, assignment_id)
+            .await
     }
 
     async fn list_cases(

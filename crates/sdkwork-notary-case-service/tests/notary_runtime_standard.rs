@@ -913,6 +913,7 @@ async fn case_file_listing_uses_denormalized_drive_space_type_without_joining() 
     let commerce = RecordingCommerce::default();
     let drive = RecordingDrive::default();
     let repository = RecordingNotaryCaseRepository::default().with_case(NotaryCaseRecord {
+        tenant_id: "100001".to_string(),
         case_id: "case-1".to_string(),
         case_no: "NT-20260610-001".to_string(),
         organization_id: "200001".to_string(),
@@ -2126,6 +2127,7 @@ fn admin_runtime_context() -> NotaryRuntimeContext {
 
 fn sample_case_record(case_id: &str) -> NotaryCaseRecord {
     NotaryCaseRecord {
+        tenant_id: "100001".to_string(),
         case_id: case_id.to_string(),
         case_no: "NT-20260610-001".to_string(),
         organization_id: "200001".to_string(),

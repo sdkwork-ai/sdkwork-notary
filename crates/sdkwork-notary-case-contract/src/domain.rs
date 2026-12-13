@@ -42,6 +42,7 @@ pub struct NotaryCaseCommand {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct NotaryCaseRecord {
+    pub tenant_id: String,
     pub case_id: String,
     pub case_no: String,
     pub organization_id: String,

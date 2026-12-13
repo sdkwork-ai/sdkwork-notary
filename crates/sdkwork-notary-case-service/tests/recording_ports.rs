@@ -620,6 +620,7 @@ impl RecordingNotaryCaseRepository {
 impl NotaryCaseRepositoryPort for RecordingNotaryCaseRepository {
     async fn upsert_organization_profile(
         &self,
+        _tenant_id: &str,
         organization_id: &str,
         drive_space_id: &str,
         drive_space_type: &str,
@@ -652,6 +653,7 @@ impl NotaryCaseRepositoryPort for RecordingNotaryCaseRepository {
 
     async fn get_organization_profile(
         &self,
+        _tenant_id: &str,
         organization_id: &str,
     ) -> Result<Option<NotaryOrganizationProfile>, NotaryServiceError> {
         Ok(lock(&self.inner)
@@ -670,6 +672,7 @@ impl NotaryCaseRepositoryPort for RecordingNotaryCaseRepository {
 
     async fn list_organization_profiles(
         &self,
+        _tenant_id: &str,
         organization_id: Option<&str>,
         page_size: i64,
         cursor: Option<&str>,
@@ -744,7 +747,7 @@ impl NotaryCaseRepositoryPort for RecordingNotaryCaseRepository {
         Ok(record)
     }
 
-    async fn delete_case(&self, case_id: &str) -> Result<(), NotaryServiceError> {
+    async fn delete_case(&self, _tenant_id: &str, case_id: &str) -> Result<(), NotaryServiceError> {
         let mut state = lock(&self.inner);
         state.events.push(format!("delete_case:{case_id}"));
         state.cases.retain(|record| record.case_id != case_id);
@@ -758,6 +761,7 @@ impl NotaryCaseRepositoryPort for RecordingNotaryCaseRepository {
 
     async fn insert_party(
         &self,
+        _tenant_id: &str,
         case_id: &str,
         party: &NotaryPartyCommand,
         order_id: &str,
@@ -806,6 +810,7 @@ impl NotaryCaseRepositoryPort for RecordingNotaryCaseRepository {
 
     async fn append_event(
         &self,
+        _tenant_id: &str,
         case_id: &str,
         event_type: &str,
     ) -> Result<(), NotaryServiceError> {
@@ -818,6 +823,7 @@ impl NotaryCaseRepositoryPort for RecordingNotaryCaseRepository {
 
     async fn get_case(
         &self,
+        _tenant_id: &str,
         case_id: &str,
     ) -> Result<Option<NotaryCaseRecord>, NotaryServiceError> {
         Ok(lock(&self.inner)
@@ -916,7 +922,7 @@ impl NotaryCaseRepositoryPort for RecordingNotaryCaseRepository {
         Ok(updated)
     }
 
-    async fn remove_party(&self, case_id: &str, party_id: &str) -> Result<(), NotaryServiceError> {
+    async fn remove_party(&self, _tenant_id: &str, case_id: &str, party_id: &str) -> Result<(), NotaryServiceError> {
         let mut state = lock(&self.inner);
         let record = state
             .parties
@@ -954,6 +960,7 @@ impl NotaryCaseRepositoryPort for RecordingNotaryCaseRepository {
 
     async fn release_assignment(
         &self,
+        _tenant_id: &str,
         case_id: &str,
         assignment_id: &str,
     ) -> Result<(), NotaryServiceError> {
@@ -974,6 +981,7 @@ impl NotaryCaseRepositoryPort for RecordingNotaryCaseRepository {
 
     async fn get_case_by_idempotency_key(
         &self,
+        _tenant_id: &str,
         idempotency_key: &str,
     ) -> Result<Option<NotaryCaseRecord>, NotaryServiceError> {
         Ok(lock(&self.inner)

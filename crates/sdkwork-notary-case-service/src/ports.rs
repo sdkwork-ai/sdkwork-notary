@@ -278,6 +278,7 @@ pub struct NotaryOrganizationProfile {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct NotaryOrganizationProfileUpdateCommand {
+    pub tenant_id: String,
     pub organization_id: String,
     pub status: Option<String>,
     pub settings: Option<Value>,
@@ -307,6 +308,7 @@ pub struct NotaryPartyListPage {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct NotaryPartyListQuery {
+    pub tenant_id: String,
     pub case_id: String,
     pub page_size: i64,
     pub cursor: Option<String>,
@@ -336,6 +338,7 @@ pub struct NotaryStaffListPage {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct NotaryCaseListQuery {
+    pub tenant_id: String,
     pub organization_id: String,
     pub status: Option<String>,
     pub sku_id: Option<String>,
@@ -346,6 +349,7 @@ pub struct NotaryCaseListQuery {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct NotaryDashboardStatisticsQuery {
+    pub tenant_id: String,
     pub organization_id: String,
 }
 
@@ -361,15 +365,18 @@ pub struct NotaryDashboardStatisticsAggregate {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct NotaryMonthlyCaseCountQuery {
+    tenant_id: String,
     organization_id: String,
     month: String,
 }
 
 impl NotaryMonthlyCaseCountQuery {
     pub fn new(
+        tenant_id: impl Into<String>,
         organization_id: impl Into<String>,
         month: impl Into<String>,
     ) -> Result<Self, NotaryServiceError> {
+        let tenant_id = tenant_id.into();
         let organization_id = organization_id.into();
         let month = month.into();
         let bytes = month.as_bytes();
@@ -388,9 +395,14 @@ impl NotaryMonthlyCaseCountQuery {
             ));
         }
         Ok(Self {
+            tenant_id,
             organization_id,
             month,
         })
+    }
+
+    pub fn tenant_id(&self) -> &str {
+        &self.tenant_id
     }
 
     pub fn organization_id(&self) -> &str {
@@ -409,6 +421,7 @@ pub struct NotaryMonthlyCaseCount {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct NotaryCaseEventListQuery {
+    pub tenant_id: String,
     pub case_id: String,
     pub page_size: i64,
     pub cursor: Option<String>,
@@ -416,6 +429,7 @@ pub struct NotaryCaseEventListQuery {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct NotaryCaseUpdateCommand {
+    pub tenant_id: String,
     pub case_id: String,
     pub expected_version: i64,
     pub title: Option<String>,
@@ -428,6 +442,7 @@ pub struct NotaryCaseUpdateCommand {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct NotaryPartyUpdateCommand {
+    pub tenant_id: String,
     pub case_id: String,
     pub party_id: String,
     pub name: Option<String>,
@@ -464,6 +479,7 @@ pub struct NotaryCaseEventRecord {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct NotaryCaseAssignmentCommand {
+    pub tenant_id: String,
     pub case_id: String,
     pub organization_id: String,
     pub organization_membership_id: String,
@@ -647,6 +663,7 @@ pub trait DrivePort: Send + Sync {
 pub trait NotaryCaseRepositoryPort: Send + Sync {
     async fn upsert_organization_profile(
         &self,
+        tenant_id: &str,
         organization_id: &str,
         drive_space_id: &str,
         drive_space_type: &str,
@@ -654,11 +671,13 @@ pub trait NotaryCaseRepositoryPort: Send + Sync {
 
     async fn get_organization_profile(
         &self,
+        tenant_id: &str,
         organization_id: &str,
     ) -> Result<Option<NotaryOrganizationProfile>, NotaryServiceError>;
 
     async fn list_organization_profiles(
         &self,
+        _tenant_id: &str,
         _organization_id: Option<&str>,
         _page_size: i64,
         _cursor: Option<&str>,
@@ -682,10 +701,11 @@ pub trait NotaryCaseRepositoryPort: Send + Sync {
         record: NotaryCaseRecord,
     ) -> Result<NotaryCaseRecord, NotaryServiceError>;
 
-    async fn delete_case(&self, case_id: &str) -> Result<(), NotaryServiceError>;
+    async fn delete_case(&self, tenant_id: &str, case_id: &str) -> Result<(), NotaryServiceError>;
 
     async fn insert_party(
         &self,
+        tenant_id: &str,
         case_id: &str,
         party: &NotaryPartyCommand,
         order_id: &str,
@@ -693,14 +713,22 @@ pub trait NotaryCaseRepositoryPort: Send + Sync {
         sku_id: &str,
     ) -> Result<(), NotaryServiceError>;
 
-    async fn append_event(&self, case_id: &str, event_type: &str)
-        -> Result<(), NotaryServiceError>;
+    async fn append_event(
+        &self,
+        tenant_id: &str,
+        case_id: &str,
+        event_type: &str,
+    ) -> Result<(), NotaryServiceError>;
 
-    async fn get_case(&self, case_id: &str)
-        -> Result<Option<NotaryCaseRecord>, NotaryServiceError>;
+    async fn get_case(
+        &self,
+        tenant_id: &str,
+        case_id: &str,
+    ) -> Result<Option<NotaryCaseRecord>, NotaryServiceError>;
 
     async fn get_case_by_idempotency_key(
         &self,
+        tenant_id: &str,
         idempotency_key: &str,
     ) -> Result<Option<NotaryCaseRecord>, NotaryServiceError>;
 
@@ -720,6 +748,7 @@ pub trait NotaryCaseRepositoryPort: Send + Sync {
 
     async fn remove_party(
         &self,
+        _tenant_id: &str,
         _case_id: &str,
         _party_id: &str,
     ) -> Result<(), NotaryServiceError> {
@@ -739,6 +768,7 @@ pub trait NotaryCaseRepositoryPort: Send + Sync {
 
     async fn release_assignment(
         &self,
+        _tenant_id: &str,
         _case_id: &str,
         _assignment_id: &str,
     ) -> Result<(), NotaryServiceError> {

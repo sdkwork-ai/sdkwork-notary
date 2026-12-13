@@ -87,11 +87,8 @@ pub async fn assemble_embedded_notary_application_router(
             );
         }
         DatabasePool::Postgres(pool, _) => {
-            let repository = PostgresNotaryCaseRepository::new(
-                pool,
-                runtime.tenant_id.clone(),
-                runtime.operator_user_id.clone(),
-            );
+            let repository =
+                PostgresNotaryCaseRepository::new(pool, runtime.operator_user_id.clone());
             build_notary_router(
                 iam_pool.clone(),
                 commerce_pool.clone(),
