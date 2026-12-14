@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "kind": "sdkwork.oem.surface-config-set",
+  "oem": {
+    "key": "birdcoder",
+    "domain": "birdcoder.com",
+    "bindingSha256": "7774d6dc515439a399453063bf6d03f00bf15b2127d6835ba1cec181832db6b4",
+    "bindingPath": "etc/oem/birdcoder/oem.json"
+  },
+  "files": [
+    {
+      "file": "birdcoder.com.sdkwork-notary-h5.cloud.demo.env",
+      "format": "vite",
+      "profileId": "cloud.demo",
+      "runtimeTarget": "browser",
+      "sha256": "743c418b29b87bc24bcea0d7c3a608520c3b74236752e3fe49a1c681d5635971",
+      "surfaceId": "sdkwork-notary-h5"
+    },
+    {
+      "file": "birdcoder.com.sdkwork-notary-h5.cloud.development.env",
+      "format": "vite",
+      "profileId": "cloud.development",
+      "runtimeTarget": "browser",
+      "sha256": "5c3674c19974b7052e07ba3ec92f6d0e7fe3617dc428ec7c9047a38f1a40bcaf",
+      "surfaceId": "sdkwork-notary-h5"
+    },
+    {
+      "file": "birdcoder.com.sdkwork-notary-h5.cloud.production.env",
+      "format": "vite",
+      "profileId": "cloud.production",
+      "runtimeTarget": "browser",
+      "sha256": "2233ff56e4a6aab4d3fdd7ffb6c909532ae42883461b44405d61709fe5b92915",
+      "surfaceId": "sdkwork-notary-h5"
+    },
+    {
+      "file": "birdcoder.com.sdkwork-notary-h5.cloud.staging.env",
+      "format": "vite",
+      "profileId": "cloud.staging",
+      "runtimeTarget": "browser",
+      "sha256": "e9b8ccbc28c07fe13797068a8a52069a98b550607f0a4a7da87b0ab7823bdf3f",
+      "surfaceId": "sdkwork-notary-h5"
+    },
+    {
+      "file": "birdcoder.com.sdkwork-notary-h5.cloud.test.env",
+      "format": "vite",
+      "profileId": "cloud.test",
+      "runtimeTarget": "browser",
+      "sha256": "e688c0a0611639561ed46a8be880342553ed378ca28a6851eb447ee24a76e9a9",
+      "surfaceId": "sdkwork-notary-h5"
+    },
+    {
+      "file": "birdcoder.com.sdkwork-notary-h5.standalone.demo.env",
+      "format": "vite",
+      "profileId": "standalone.demo",
+      "runtimeTarget": "browser",
+      "sha256": "2e4c2b97b64dc882f0e3dd8c66274d204530385bbca79c408c04118fa7018cb2",
+      "surfaceId": "sdkwork-notary-h5"
+    },
+    {
+      "file": "birdcoder.com.sdkwork-notary-h5.standalone.development.env",
+      "format": "vite",
+      "profileId": "standalone.development",
+      "runtimeTarget": "browser",
+      "sha256": "220a48a2ea0dd1848141b6dfabe587331e264e6ae96c255bc0e4ee50514518c9",
+      "surfaceId": "sdkwork-notary-h5"
+    },
+    {
+      "file": "birdcoder.com.sdkwork-notary-h5.standalone.production.env",
+      "format": "vite",
+      "profileId": "standalone.production",
+      "runtimeTarget": "browser",
+      "sha256": "84ecf930ee1b413e2b6bdb6862435863f5afec83d7cfff118cfa6aab42beaf08",
+      "surfaceId": "sdkwork-notary-h5"
+    },
+    {
+      "file": "birdcoder.com.sdkwork-notary-h5.standalone.staging.env",
+      "format": "vite",
+      "profileId": "standalone.staging",
+      "runtimeTarget": "browser",
+      "sha256": "a2d655afaf1f3c0eb9cbfe69f9e5ea7e44e0d7199070e5495eee5705be7b999c",
+      "surfaceId": "sdkwork-notary-h5"
+    },
+    {
+      "file": "birdcoder.com.sdkwork-notary-h5.standalone.test.env",
+      "format": "vite",
+      "profileId": "standalone.test",
+      "runtimeTarget": "browser",
+      "sha256": "ac36e770ce914d64436ea6b6bb208d24037891511cc34daf38af9f9ad5596a47",
+      "surfaceId": "sdkwork-notary-h5"
+    },
+    {
+      "file": "birdcoder.com.sdkwork-notary-pc.cloud.demo.env",
+      "format": "vite",
+      "profileId": "cloud.demo",
+      "runtimeTarget": "browser",
+      "sha256": "12336a0fa63321e782f7b1bd5d86c62d57848d830b9c375059694273c41f1fe7",
+      "surfaceId": "sdkwork-notary-pc"
+    },
+    {
+      "file": "birdcoder.com.sdkwork-notary-pc.cloud.development.env",
+      "format": "vite",
+      "profileId": "cloud.development",
+      "runtimeTarget": "browser",
+      "sha256": "fd4e7f405bb3b53cb622f0a5cbef5ed6d00bbe65bb437c376083d4c58c8f2002",
+      "surfaceId": "sdkwork-notary-pc"
+    },
+    {
+      "file": "birdcoder.com.sdkwork-notary-pc.cloud.production.env",
+      "format": "vite",
+      "profileId": "cloud.production",
+      "runtimeTarget": "browser",
+      "sha256": "53368f0d93717db73b9161b4570d985236c35d7dc343420e76bc28551458f416",
+      "surfaceId": "sdkwork-notary-pc"
+    },
+    {
+      "file": "birdcoder.com.sdkwork-notary-pc.cloud.staging.env",
+      "format": "vite",
+      "profileId": "cloud.staging",
+      "runtimeTarget": "browser",
+      "sha256": "9c4ec674ca6fb3733e45c425a6c9c7345685fd7d9075cefa51f550b4a0c440c0",
+      "surfaceId": "sdkwork-notary-pc"
+    },
+    {
+      "file": "birdcoder.com.sdkwork-notary-pc.cloud.test.env",
+      "format": "vite",
+      "profileId": "cloud.test",
+      "runtimeTarget": "browser",
+      "sha256": "f4b308ee58d4e337b465e3bf76bb5f6382b012adffb95da0e10a6686ae14b018",
+      "surfaceId": "sdkwork-notary-pc"
+    },
+    {
+      "file": "birdcoder.com.sdkwork-notary-pc.standalone.demo.env",
+      "format": "vite",
+      "profileId": "standalone.demo",
+      "runtimeTarget": "browser",
+      "sha256": "ed37d70ec363dbca5a45961f4add464b7ef70055af04f36110e38252c40e70c4",
+      "surfaceId": "sdkwork-notary-pc"
+    },
+    {
+      "file": "birdcoder.com.sdkwork-notary-pc.standalone.development.env",
+      "format": "vite",
+      "profileId": "standalone.development",
+      "runtimeTarget": "browser",
+      "sha256": "9d04be148ff6b04dc3b3c36da2b52752ab29b54dc564d6dde90f6cbb24c2e01b",
+      "surfaceId": "sdkwork-notary-pc"
+    },
+    {
+      "file": "birdcoder.com.sdkwork-notary-pc.standalone.production.env",
+      "format": "vite",
+      "profileId": "standalone.production",
+      "runtimeTarget": "browser",
+      "sha256": "9753fd4c8edc6c6c84a3f5697f065cfaf63b0197b826ea773092d1c5f8038eb1",
+      "surfaceId": "sdkwork-notary-pc"
+    },
+    {
+      "file": "birdcoder.com.sdkwork-notary-pc.standalone.staging.env",
+      "format": "vite",
+      "profileId": "standalone.staging",
+      "runtimeTarget": "browser",
+      "sha256": "e6490efdb647f532a5680473330b830dba81dea0885519e6e5bb3e1838d80b0c",
+      "surfaceId": "sdkwork-notary-pc"
+    },
+    {
+      "file": "birdcoder.com.sdkwork-notary-pc.standalone.test.env",
+      "format": "vite",
+      "profileId": "standalone.test",
+      "runtimeTarget": "browser",
+      "sha256": "bff4df4a7ef7038ea8f18085d086a1a94d673ce1a1200be873c50135caec7415",
+      "surfaceId": "sdkwork-notary-pc"
+    }
+  ]
+}

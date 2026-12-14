@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "kind": "sdkwork.oem.surface-config-set",
+  "oem": {
+    "key": "aidaxuesheng",
+    "domain": "aidaxuesheng.com",
+    "bindingSha256": "cd1421f5f32ce7fdc16fe92007dcbf64019257bd930495468238a8699aabdbe4",
+    "bindingPath": "etc/oem/aidaxuesheng/oem.json"
+  },
+  "files": [
+    {
+      "file": "aidaxuesheng.com.sdkwork-notary-h5.cloud.demo.env",
+      "format": "vite",
+      "profileId": "cloud.demo",
+      "runtimeTarget": "browser",
+      "sha256": "c4b4fe4638256f11c74b10fd1cf377eafa2c92c0e67f02b7fd0b38628885e127",
+      "surfaceId": "sdkwork-notary-h5"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-notary-h5.cloud.development.env",
+      "format": "vite",
+      "profileId": "cloud.development",
+      "runtimeTarget": "browser",
+      "sha256": "589713e82514636b61a51e41b50a3bd16aba2668e83c8a913052d1edb562f9c8",
+      "surfaceId": "sdkwork-notary-h5"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-notary-h5.cloud.production.env",
+      "format": "vite",
+      "profileId": "cloud.production",
+      "runtimeTarget": "browser",
+      "sha256": "eaa7d25a9d1167f793afbff147c49cbd76d04bf790424b911dcd0e693aa24b87",
+      "surfaceId": "sdkwork-notary-h5"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-notary-h5.cloud.staging.env",
+      "format": "vite",
+      "profileId": "cloud.staging",
+      "runtimeTarget": "browser",
+      "sha256": "65606249ada90128b62994b615cab388f3e322f14829884d8638343ee625d9de",
+      "surfaceId": "sdkwork-notary-h5"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-notary-h5.cloud.test.env",
+      "format": "vite",
+      "profileId": "cloud.test",
+      "runtimeTarget": "browser",
+      "sha256": "fd197f6116eba8f0ff4a5b7e1455a1914552581411182f179d52c0bb38931353",
+      "surfaceId": "sdkwork-notary-h5"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-notary-h5.standalone.demo.env",
+      "format": "vite",
+      "profileId": "standalone.demo",
+      "runtimeTarget": "browser",
+      "sha256": "1bb5a64282635b0b8486fd23513ac606dd2491e082602d71afa122a2797e0858",
+      "surfaceId": "sdkwork-notary-h5"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-notary-h5.standalone.development.env",
+      "format": "vite",
+      "profileId": "standalone.development",
+      "runtimeTarget": "browser",
+      "sha256": "c76b27919ffb8ff18b6806b81d87add02799e3b6fdaf31d039202628d8c17b67",
+      "surfaceId": "sdkwork-notary-h5"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-notary-h5.standalone.production.env",
+      "format": "vite",
+      "profileId": "standalone.production",
+      "runtimeTarget": "browser",
+      "sha256": "593874c1dc0012064428ce86ef7003ae3fb5a9666f75f358163c7b07ebe05c81",
+      "surfaceId": "sdkwork-notary-h5"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-notary-h5.standalone.staging.env",
+      "format": "vite",
+      "profileId": "standalone.staging",
+      "runtimeTarget": "browser",
+      "sha256": "6f93a0e6bfc46b144da2659c3df75b0e676a8908718aaaa35f96f6ac642666ad",
+      "surfaceId": "sdkwork-notary-h5"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-notary-h5.standalone.test.env",
+      "format": "vite",
+      "profileId": "standalone.test",
+      "runtimeTarget": "browser",
+      "sha256": "4722c17f99b028036a5ae994e96089f8a4ca4fcb1fa7308f3aea74acad6898e6",
+      "surfaceId": "sdkwork-notary-h5"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-notary-pc.cloud.demo.env",
+      "format": "vite",
+      "profileId": "cloud.demo",
+      "runtimeTarget": "browser",
+      "sha256": "985c8255b6791621038f0e6bffcab7d37aeffcc93d6e98eea0cf201df97f8f5f",
+      "surfaceId": "sdkwork-notary-pc"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-notary-pc.cloud.development.env",
+      "format": "vite",
+      "profileId": "cloud.development",
+      "runtimeTarget": "browser",
+      "sha256": "a74650ad88a368a86f138e4f8753b1b01969d81004134246ae81e39e7012168b",
+      "surfaceId": "sdkwork-notary-pc"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-notary-pc.cloud.production.env",
+      "format": "vite",
+      "profileId": "cloud.production",
+      "runtimeTarget": "browser",
+      "sha256": "b512b140374bcba8de6340e6f512a213b1b95e6cab4b0f1ff5d9c13dd9813585",
+      "surfaceId": "sdkwork-notary-pc"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-notary-pc.cloud.staging.env",
+      "format": "vite",
+      "profileId": "cloud.staging",
+      "runtimeTarget": "browser",
+      "sha256": "075dd2072410f451b889281c0b3885586a859db92ca54b9bbe643c7d2a2352b0",
+      "surfaceId": "sdkwork-notary-pc"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-notary-pc.cloud.test.env",
+      "format": "vite",
+      "profileId": "cloud.test",
+      "runtimeTarget": "browser",
+      "sha256": "678fe7f2b15a98004f45ba671b0a1fa4775aeb13b5203f76bd68087df3a73569",
+      "surfaceId": "sdkwork-notary-pc"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-notary-pc.standalone.demo.env",
+      "format": "vite",
+      "profileId": "standalone.demo",
+      "runtimeTarget": "browser",
+      "sha256": "69943daa957cdd316ec917d4bd8811ac44c37e622e3b2237f50791c33f87dab5",
+      "surfaceId": "sdkwork-notary-pc"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-notary-pc.standalone.development.env",
+      "format": "vite",
+      "profileId": "standalone.development",
+      "runtimeTarget": "browser",
+      "sha256": "b325e746f935f465b572f22d2c159c79bddef50256d1708e7a7052d5a1184b17",
+      "surfaceId": "sdkwork-notary-pc"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-notary-pc.standalone.production.env",
+      "format": "vite",
+      "profileId": "standalone.production",
+      "runtimeTarget": "browser",
+      "sha256": "7697e3baedb54c43826dfdd6cc6ca1e72ac6eb0e5a0e5d009cd6c8eb933cee58",
+      "surfaceId": "sdkwork-notary-pc"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-notary-pc.standalone.staging.env",
+      "format": "vite",
+      "profileId": "standalone.staging",
+      "runtimeTarget": "browser",
+      "sha256": "1b307c62235b4e4d85211d21ef586c1f2c0447be0a580c7ab40f034b25eb383e",
+      "surfaceId": "sdkwork-notary-pc"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-notary-pc.standalone.test.env",
+      "format": "vite",
+      "profileId": "standalone.test",
+      "runtimeTarget": "browser",
+      "sha256": "9b28103b4aa8f94ac91614808d7f95929b14496964fbb6ffec4f437c4501bf2a",
+      "surfaceId": "sdkwork-notary-pc"
+    }
+  ]
+}
