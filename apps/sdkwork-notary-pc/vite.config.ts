@@ -43,6 +43,8 @@ export default defineConfig(({ mode }) => {
       react(),
     ],
     resolve: {
+      // React must resolve to one instance: a second copy makes every hook in it read a null dispatcher.
+      dedupe: ['react', 'react-dom'],
       alias: [
         { find: '@sdkwork/notary-pc-core', replacement: path.resolve(pcRoot, 'packages/sdkwork-notary-pc-core/src/index.ts') },
         { find: '@sdkwork/notary-pc-commons', replacement: path.resolve(pcRoot, 'packages/sdkwork-notary-pc-commons/src/index.ts') },
