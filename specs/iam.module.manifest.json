@@ -15,7 +15,8 @@
         "action": "read",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_access"
       },
       {
         "code": "notary.matters.read",
@@ -24,7 +25,8 @@
         "action": "read",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_matters"
       },
       {
         "code": "notary.matters.management.read",
@@ -33,7 +35,8 @@
         "action": "management.read",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_matters"
       },
       {
         "code": "notary.matters.create",
@@ -42,7 +45,8 @@
         "action": "create",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_matters"
       },
       {
         "code": "notary.matters.update",
@@ -51,7 +55,8 @@
         "action": "update",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_matters"
       },
       {
         "code": "notary.organization_profiles.read",
@@ -60,7 +65,8 @@
         "action": "read",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_organization_profiles"
       },
       {
         "code": "notary.organization_profiles.create",
@@ -69,7 +75,8 @@
         "action": "create",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_organization_profiles"
       },
       {
         "code": "notary.organization_profiles.update",
@@ -78,7 +85,8 @@
         "action": "update",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_organization_profiles"
       },
       {
         "code": "notary.cases.read",
@@ -87,7 +95,8 @@
         "action": "read",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_cases"
       },
       {
         "code": "notary.cases.management.read",
@@ -96,7 +105,8 @@
         "action": "management.read",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_cases"
       },
       {
         "code": "notary.cases.create",
@@ -105,7 +115,8 @@
         "action": "create",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_cases"
       },
       {
         "code": "notary.cases.update",
@@ -114,7 +125,8 @@
         "action": "update",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_cases"
       },
       {
         "code": "notary.cases.accept",
@@ -123,7 +135,8 @@
         "action": "accept",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_cases"
       },
       {
         "code": "notary.cases.reject",
@@ -132,7 +145,8 @@
         "action": "reject",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_cases"
       },
       {
         "code": "notary.cases.complete",
@@ -141,7 +155,8 @@
         "action": "complete",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_cases"
       },
       {
         "code": "notary.cases.assignments.create",
@@ -150,7 +165,8 @@
         "action": "create",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_cases_assignments"
       },
       {
         "code": "notary.cases.assignments.delete",
@@ -159,7 +175,8 @@
         "action": "delete",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_cases_assignments"
       },
       {
         "code": "notary.parties.read",
@@ -168,7 +185,8 @@
         "action": "read",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_parties"
       },
       {
         "code": "notary.parties.create",
@@ -177,7 +195,8 @@
         "action": "create",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_parties"
       },
       {
         "code": "notary.parties.update",
@@ -186,7 +205,8 @@
         "action": "update",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_parties"
       },
       {
         "code": "notary.parties.delete",
@@ -195,7 +215,8 @@
         "action": "delete",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_parties"
       },
       {
         "code": "notary.parties.signatures.create",
@@ -204,7 +225,8 @@
         "action": "create",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_parties_signatures"
       },
       {
         "code": "notary.parties.video_invites.create",
@@ -213,7 +235,8 @@
         "action": "create",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_parties_video_invites"
       },
       {
         "code": "notary.parties.signature_invites.create",
@@ -222,7 +245,8 @@
         "action": "create",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_parties_signature_invites"
       },
       {
         "code": "notary.files.read",
@@ -231,7 +255,8 @@
         "action": "read",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_files"
       },
       {
         "code": "notary.files.create",
@@ -240,7 +265,8 @@
         "action": "create",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_files"
       },
       {
         "code": "notary.files.download",
@@ -249,7 +275,8 @@
         "action": "download",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_files"
       },
       {
         "code": "notary.events.read",
@@ -258,7 +285,8 @@
         "action": "read",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_events"
       },
       {
         "code": "notary.staff.read",
@@ -267,7 +295,8 @@
         "action": "read",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_staff"
       },
       {
         "code": "notary.dashboard.read",
@@ -276,7 +305,8 @@
         "action": "read",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_dashboard"
       },
       {
         "code": "notary.reports.read",
@@ -285,7 +315,8 @@
         "action": "read",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_reports"
       },
       {
         "code": "notary.reports.case_summary.read",
@@ -294,12 +325,150 @@
         "action": "read",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "notary.notary_reports_case_summary"
       }
     ],
     "openapiAuthorities": [
       "apis/app-api/notary/notary-app-api.openapi.json",
       "apis/backend-api/notary/notary-backend-api.openapi.json"
+    ],
+    "groups": [
+      {
+        "code": "notary.notary_access",
+        "name": "Access",
+        "description": "Permission bundle owned by notary for access",
+        "kind": "feature",
+        "status": "active",
+        "since": "1.0.0",
+        "replacementGroup": null
+      },
+      {
+        "code": "notary.notary_cases",
+        "name": "Cases",
+        "description": "Permission bundle owned by notary for cases",
+        "kind": "feature",
+        "status": "active",
+        "since": "1.0.0",
+        "replacementGroup": null
+      },
+      {
+        "code": "notary.notary_cases_assignments",
+        "name": "Cases Assignments",
+        "description": "Permission bundle owned by notary for cases.assignments",
+        "kind": "feature",
+        "status": "active",
+        "since": "1.0.0",
+        "replacementGroup": null
+      },
+      {
+        "code": "notary.notary_dashboard",
+        "name": "Dashboard",
+        "description": "Permission bundle owned by notary for dashboard",
+        "kind": "feature",
+        "status": "active",
+        "since": "1.0.0",
+        "replacementGroup": null
+      },
+      {
+        "code": "notary.notary_events",
+        "name": "Events",
+        "description": "Permission bundle owned by notary for events",
+        "kind": "feature",
+        "status": "active",
+        "since": "1.0.0",
+        "replacementGroup": null
+      },
+      {
+        "code": "notary.notary_files",
+        "name": "Files",
+        "description": "Permission bundle owned by notary for files",
+        "kind": "feature",
+        "status": "active",
+        "since": "1.0.0",
+        "replacementGroup": null
+      },
+      {
+        "code": "notary.notary_matters",
+        "name": "Matters",
+        "description": "Permission bundle owned by notary for matters",
+        "kind": "feature",
+        "status": "active",
+        "since": "1.0.0",
+        "replacementGroup": null
+      },
+      {
+        "code": "notary.notary_organization_profiles",
+        "name": "Organization Profiles",
+        "description": "Permission bundle owned by notary for organization_profiles",
+        "kind": "feature",
+        "status": "active",
+        "since": "1.0.0",
+        "replacementGroup": null
+      },
+      {
+        "code": "notary.notary_parties",
+        "name": "Parties",
+        "description": "Permission bundle owned by notary for parties",
+        "kind": "feature",
+        "status": "active",
+        "since": "1.0.0",
+        "replacementGroup": null
+      },
+      {
+        "code": "notary.notary_parties_signature_invites",
+        "name": "Parties Signature Invites",
+        "description": "Permission bundle owned by notary for parties.signature_invites",
+        "kind": "feature",
+        "status": "active",
+        "since": "1.0.0",
+        "replacementGroup": null
+      },
+      {
+        "code": "notary.notary_parties_signatures",
+        "name": "Parties Signatures",
+        "description": "Permission bundle owned by notary for parties.signatures",
+        "kind": "feature",
+        "status": "active",
+        "since": "1.0.0",
+        "replacementGroup": null
+      },
+      {
+        "code": "notary.notary_parties_video_invites",
+        "name": "Parties Video Invites",
+        "description": "Permission bundle owned by notary for parties.video_invites",
+        "kind": "feature",
+        "status": "active",
+        "since": "1.0.0",
+        "replacementGroup": null
+      },
+      {
+        "code": "notary.notary_reports",
+        "name": "Reports",
+        "description": "Permission bundle owned by notary for reports",
+        "kind": "feature",
+        "status": "active",
+        "since": "1.0.0",
+        "replacementGroup": null
+      },
+      {
+        "code": "notary.notary_reports_case_summary",
+        "name": "Reports Case Summary",
+        "description": "Permission bundle owned by notary for reports.case_summary",
+        "kind": "feature",
+        "status": "active",
+        "since": "1.0.0",
+        "replacementGroup": null
+      },
+      {
+        "code": "notary.notary_staff",
+        "name": "Staff",
+        "description": "Permission bundle owned by notary for staff",
+        "kind": "feature",
+        "status": "active",
+        "since": "1.0.0",
+        "replacementGroup": null
+      }
     ]
   },
   "roles": {
