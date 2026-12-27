@@ -2238,6 +2238,7 @@ dependencies = [
  "sdkwork-account-service",
  "sdkwork-commerce-partner-service",
  "sdkwork-contract-service",
+ "sdkwork-database-id",
  "sdkwork-utils-rust",
  "serde",
  "serde_json",
@@ -2514,6 +2515,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "sdkwork-iam-directory-repository-sqlx"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "sdkwork-database-config",
+ "sdkwork-iam-context-service",
+ "sqlx",
+]
+
+[[package]]
 name = "sdkwork-iam-module-registry"
 version = "0.1.0"
 dependencies = [
@@ -2570,6 +2581,23 @@ name = "sdkwork-id-core"
 version = "0.1.0"
 dependencies = [
  "uuid",
+]
+
+[[package]]
+name = "sdkwork-membership-repository-sqlx"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "sdkwork-account-service",
+ "sdkwork-contract-service",
+ "sdkwork-database-config",
+ "sdkwork-database-id",
+ "sdkwork-database-sqlx",
+ "sdkwork-iam-directory-repository-sqlx",
+ "sdkwork-utils-rust",
+ "serde",
+ "serde_json",
+ "sqlx",
 ]
 
 [[package]]
@@ -2680,6 +2708,7 @@ dependencies = [
  "sdkwork-contract-service",
  "sdkwork-database-sqlx",
  "sdkwork-order-service",
+ "sdkwork-utils-rust",
  "sqlx",
  "tracing",
 ]
@@ -2690,6 +2719,8 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "sdkwork-contract-service",
+ "sdkwork-database-id",
+ "sdkwork-membership-repository-sqlx",
  "sdkwork-order-integration-partner",
  "sdkwork-order-service",
  "sdkwork-payment-repository-sqlx",
@@ -2698,6 +2729,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sqlx",
+ "tokio",
  "tracing",
  "uuid",
 ]
@@ -2747,6 +2779,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "sdkwork-contract-service",
+ "sdkwork-database-id",
  "sdkwork-payment-providers",
  "sdkwork-payment-service",
  "sdkwork-utils-rust",

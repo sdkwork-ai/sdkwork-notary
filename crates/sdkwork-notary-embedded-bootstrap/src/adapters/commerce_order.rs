@@ -82,16 +82,6 @@ const NOTARY_CATEGORY_NO: &str = "NOTARY";
 /// The category's display name, as the catalog console will show it.
 const NOTARY_CATEGORY_NAME: &str = "Notary services";
 
-/// The `organization_id` the notary category is created under.
-///
-/// `commerce_product_category.organization_id` is `NOT NULL DEFAULT 0` and the unique index above is
-/// tenant-scoped, so a category that belonged to one organization could still only exist once per
-/// tenant — the first organization to create a matter would silently own the second one's category.
-/// Filing it at the tenant level is what makes the claim a property of the tenant rather than of a
-/// race between its organizations. Products are still filed under the matter's own organization, so
-/// the listing still narrows by organization.
-const NOTARY_CATEGORY_ORGANIZATION_ID: &str = "0";
-
 /// `commerce_product_spu.product_type` (`ck_commerce_product_spu_product_type`).
 ///
 /// `service` and not a notary-specific token: the column's CHECK is a closed six-value vocabulary
@@ -139,7 +129,7 @@ pub struct CommerceOrderPort {
     /// replace one `Option<String>` and is dropped before anything is awaited, so there is no lock
     /// held across an await to worry about. It is also why this is the only shared mutable state in
     /// the adapter — everything else it needs is derived per call.
-    notary_category_id: Mutex<Option<String>>,
+    notary_category_id: Mutex<BTreeMap<String, String>>,
 }
 
 impl CommerceOrderPort {
@@ -168,7 +158,7 @@ impl CommerceOrderPort {
             catalog,
             tenant_id: tenant_id.into(),
             owner_user_id: owner_user_id.into(),
-            notary_category_id: Mutex::new(None),
+            notary_category_id: Mutex::new(BTreeMap::new()),
         })
     }
 
@@ -182,12 +172,21 @@ impl CommerceOrderPort {
     /// on every single matter write. Unlike the currency registry — where a stale unit misplaces a
     /// decimal point and is therefore never cached across requests — a stale category id fails
     /// loudly, because the row it names is gone and PostgreSQL says so.
-    async fn notary_category_id(&self) -> Result<String, NotaryServiceError> {
-        if let Some(cached) = self.cached_category_id() {
+    async fn notary_category_id(
+        &self,
+        organization_id: &str,
+    ) -> Result<String, NotaryServiceError> {
+        let organization_id = organization_id.trim();
+        if organization_id.is_empty() {
+            return Err(NotaryServiceError::validation(
+                "organization_id is required for the notary catalog",
+            ));
+        }
+        if let Some(cached) = self.cached_category_id(organization_id) {
             return Ok(cached);
         }
-        if let Some(found) = self.find_notary_category().await? {
-            return Ok(self.remember_category_id(found.id));
+        if let Some(found) = self.find_notary_category(organization_id).await? {
+            return Ok(self.remember_category_id(organization_id, found.id));
         }
 
         let command = CreateCategoryCommand {
@@ -196,7 +195,7 @@ impl CommerceOrderPort {
             // catalog this row belongs to, and `created_by` records them.
             actor: self.owner_user_id.clone(),
             tenant_id: self.tenant_id.clone(),
-            organization_id: NOTARY_CATEGORY_ORGANIZATION_ID.to_owned(),
+            organization_id: organization_id.to_owned(),
             category_no: NOTARY_CATEGORY_NO.to_owned(),
             parent_id: None,
             // The notary category is filed in the merchandising tree only; the tenant's
@@ -207,54 +206,55 @@ impl CommerceOrderPort {
             sort_order: 0,
         };
         match self.catalog.create_category(&command).await {
-            Ok(created) => Ok(self.remember_category_id(created.id)),
+            Ok(created) => Ok(self.remember_category_id(organization_id, created.id)),
             // Another process claimed the category between the read and the write. That is the
             // outcome this call wanted, so it is re-read rather than reported: a conflict here would
             // be a lie about a state the caller is content with.
             Err(error) if error.code() == "conflict" => {
-                let found = self.find_notary_category().await?.ok_or_else(|| {
-                    NotaryServiceError::invalid_state(
-                        "the notary category was reported as already taken but could not be read back",
-                    )
-                })?;
-                Ok(self.remember_category_id(found.id))
+                let found = self
+                    .find_notary_category(organization_id)
+                    .await?
+                    .ok_or_else(|| {
+                        NotaryServiceError::invalid_state(
+                            "the notary category was reported as already taken but could not be read back",
+                        )
+                    })?;
+                Ok(self.remember_category_id(organization_id, found.id))
             }
             Err(error) => Err(map_commerce_error(error)),
         }
     }
 
-    fn cached_category_id(&self) -> Option<String> {
+    fn cached_category_id(&self, organization_id: &str) -> Option<String> {
         self.notary_category_id
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .clone()
+            .get(organization_id)
+            .cloned()
     }
 
-    fn remember_category_id(&self, id: i64) -> String {
+    fn remember_category_id(&self, organization_id: &str, id: i64) -> String {
         let id = id.to_string();
-        *self
+        let mut categories = self
             .notary_category_id
             .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(id.clone());
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        categories.insert(organization_id.to_owned(), id.clone());
         id
     }
 
-    /// Finds the tenant's notary category, if this tenant has one.
-    ///
-    /// `CategoryListQuery` has no `category_no` filter, so this walks the tenant's category pages.
-    /// That is affordable because it is a cold path — the answer is memoised by the caller — and
-    /// because a category tree is a merchandising artifact measured in tens of rows, not a table
-    /// that grows with business volume.
-    async fn find_notary_category(&self) -> Result<Option<CategoryRecord>, NotaryServiceError> {
+    /// Finds the notary category under the requested organization, if it exists.
+    async fn find_notary_category(
+        &self,
+        organization_id: &str,
+    ) -> Result<Option<CategoryRecord>, NotaryServiceError> {
         let mut page = 1_i64;
         loop {
             let records = self
                 .catalog
                 .list_categories(&CategoryListQuery {
                     tenant_id: self.tenant_id.clone(),
-                    // Not filtered by organization: the category is tenant-level, and a filter here
-                    // would look past the very row this method exists to find.
-                    organization_id: None,
+                    organization_id: organization_id.to_owned(),
                     parent_id: None,
                     status: None,
                     locale: None,
@@ -300,9 +300,9 @@ impl CommerceOrderPort {
             .catalog
             .list_spus(&ProductSpuListQuery {
                 tenant_id: self.tenant_id.clone(),
-                organization_id: Some(organization_id.to_owned()),
+                organization_id: organization_id.to_owned(),
                 q: Some(spu_no.to_owned()),
-                category_id: Some(self.notary_category_id().await?),
+                category_id: Some(self.notary_category_id(organization_id).await?),
                 brand_id: None,
                 product_type: Some(NOTARY_PRODUCT_TYPE.as_storage_str().to_owned()),
                 status: None,
@@ -323,12 +323,13 @@ impl CommerceOrderPort {
         &self,
         spu_id: i64,
         sku_no: &str,
+        organization_id: &str,
     ) -> Result<Option<SkuRecord>, NotaryServiceError> {
         let records = self
             .catalog
             .list_skus(&ProductSkuListQuery {
                 tenant_id: self.tenant_id.clone(),
-                organization_id: None,
+                organization_id: organization_id.to_owned(),
                 spu_id: Some(spu_id.to_string()),
                 attribute_value_id: None,
                 status: None,
@@ -344,10 +345,15 @@ impl CommerceOrderPort {
     }
 
     /// Reads the SPU that a variant belongs to.
-    async fn require_spu(&self, spu_id: i64) -> Result<SpuRecord, NotaryServiceError> {
+    async fn require_spu(
+        &self,
+        organization_id: &str,
+        spu_id: i64,
+    ) -> Result<SpuRecord, NotaryServiceError> {
         self.catalog
             .retrieve_spu(&ProductSpuRetrieveQuery {
                 tenant_id: self.tenant_id.clone(),
+                organization_id: organization_id.to_owned(),
                 spu_id: spu_id.to_string(),
                 locale: None,
             })
@@ -363,10 +369,15 @@ impl CommerceOrderPort {
     }
 
     /// Reads a variant by id, or reports that the matter is gone.
-    async fn require_sku(&self, sku_id: &str) -> Result<SkuRecord, NotaryServiceError> {
+    async fn require_sku(
+        &self,
+        organization_id: &str,
+        sku_id: &str,
+    ) -> Result<SkuRecord, NotaryServiceError> {
         self.catalog
             .retrieve_sku(&ProductSkuRetrieveQuery {
                 tenant_id: self.tenant_id.clone(),
+                organization_id: organization_id.to_owned(),
                 sku_id: sku_id.to_owned(),
                 locale: None,
             })
@@ -387,7 +398,7 @@ impl CommerceOrderPort {
             .catalog
             .list_skus(&ProductSkuListQuery {
                 tenant_id: self.tenant_id.clone(),
-                organization_id: None,
+                organization_id: spu.organization_id.to_string(),
                 spu_id: Some(spu.id.to_string()),
                 attribute_value_id: None,
                 status: None,
@@ -413,6 +424,7 @@ impl CommerceOrderPort {
     /// Builds the list query that asks the catalog for this page of notary products.
     fn matter_spu_query(
         &self,
+        organization_id: &str,
         category_id: &str,
         query: &CommerceMatterListQuery,
         page: i64,
@@ -420,7 +432,7 @@ impl CommerceOrderPort {
     ) -> ProductSpuListQuery {
         ProductSpuListQuery {
             tenant_id: self.tenant_id.clone(),
-            organization_id: query.organization_id.clone(),
+            organization_id: organization_id.to_owned(),
             q: query.search_term.clone(),
             category_id: Some(category_id.to_owned()),
             brand_id: None,
@@ -476,6 +488,7 @@ impl CommerceOrderPort {
                 .update_sku(&UpdateProductSkuCommand {
                     actor: self.owner_user_id.clone(),
                     tenant_id: self.tenant_id.clone(),
+                    organization_id: sku.organization_id.to_string(),
                     sku_id: sku.id.to_string(),
                     locale: None,
                     name: None,
@@ -535,6 +548,7 @@ impl CommerceOrderPort {
                 .update_spu(&UpdateProductSpuCommand {
                     actor: self.owner_user_id.clone(),
                     tenant_id: self.tenant_id.clone(),
+                    organization_id: spu.organization_id.to_string(),
                     spu_id: spu.id.to_string(),
                     locale: None,
                     title: None,
@@ -747,7 +761,14 @@ impl CommercePort for CommerceOrderPort {
         }
         let offset = query.offset.max(0);
         let page_size = query.page_size;
-        let category_id = self.notary_category_id().await?;
+        let organization_id = query
+            .organization_id
+            .as_deref()
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .unwrap_or("0")
+            .to_owned();
+        let category_id = self.notary_category_id(&organization_id).await?;
 
         // # Bridging an offset cursor to a page number
         //
@@ -774,19 +795,37 @@ impl CommercePort for CommerceOrderPort {
 
         let mut window = self
             .catalog
-            .list_spus(&self.matter_spu_query(&category_id, &query, page, page_size))
+            .list_spus(&self.matter_spu_query(
+                &organization_id,
+                &category_id,
+                &query,
+                page,
+                page_size,
+            ))
             .await
             .map_err(map_commerce_error)?;
         let total_items = self
             .catalog
-            .count_spus(&self.matter_spu_query(&category_id, &query, page, page_size))
+            .count_spus(&self.matter_spu_query(
+                &organization_id,
+                &category_id,
+                &query,
+                page,
+                page_size,
+            ))
             .await
             .map_err(map_commerce_error)?;
 
         if skip > 0 && window.len() as i64 == page_size {
             window.extend(
                 self.catalog
-                    .list_spus(&self.matter_spu_query(&category_id, &query, page + 1, page_size))
+                    .list_spus(&self.matter_spu_query(
+                        &organization_id,
+                        &category_id,
+                        &query,
+                        page + 1,
+                        page_size,
+                    ))
                     .await
                     .map_err(map_commerce_error)?,
             );
@@ -816,7 +855,7 @@ impl CommercePort for CommerceOrderPort {
         // acceptable.
         let status = stored_status(&command.status)?;
         let organization_id = command.organization_id.as_deref().unwrap_or("0").to_owned();
-        let category_id = self.notary_category_id().await?;
+        let category_id = self.notary_category_id(&organization_id).await?;
         let unit = self
             .catalog
             .currency_unit(&command.currency_code)
@@ -907,7 +946,10 @@ impl CommercePort for CommerceOrderPort {
         let sku = match self.catalog.create_sku(&create_sku).await {
             Ok(created) => self.apply_variant_status(&created, status).await?,
             Err(error) if error.code() == "conflict" => {
-                match self.find_notary_sku(spu.id, &sku_no).await? {
+                match self
+                    .find_notary_sku(spu.id, &sku_no, &organization_id)
+                    .await?
+                {
                     Some(existing) => existing,
                     None => return Err(map_commerce_error(error)),
                 }
@@ -943,11 +985,14 @@ impl CommercePort for CommerceOrderPort {
         // The notary's port carries no `If-Match`, so this read-modify-write owns its own optimistic
         // retry: the catalog refuses a write whose row has moved since it was read, and the answer to
         // that here is to read the row again, not to hand a `409` to a user who never saw a version.
+        let organization_id = command.organization_id.as_str();
         let mut attempt = 0;
         loop {
             attempt += 1;
-            let current = self.require_sku(command.sku_id.as_str()).await?;
-            let mut spu = self.require_spu(current.spu_id).await?;
+            let current = self
+                .require_sku(organization_id, command.sku_id.as_str())
+                .await?;
+            let mut spu = self.require_spu(organization_id, current.spu_id).await?;
 
             let mut registry = CurrencyRegistry::new(&self.catalog);
             let currency = command
@@ -1002,6 +1047,7 @@ impl CommercePort for CommerceOrderPort {
                     .update_sku(&UpdateProductSkuCommand {
                         actor: self.owner_user_id.clone(),
                         tenant_id: self.tenant_id.clone(),
+                        organization_id: command.organization_id.clone(),
                         sku_id: current.id.to_string(),
                         locale: None,
                         // The variant's own name and title were written once at creation; they are
@@ -1055,6 +1101,7 @@ impl CommercePort for CommerceOrderPort {
                     .update_spu(&UpdateProductSpuCommand {
                         actor: self.owner_user_id.clone(),
                         tenant_id: self.tenant_id.clone(),
+                        organization_id: command.organization_id.clone(),
                         spu_id: spu.id.to_string(),
                         locale: None,
                         title: command.title.clone(),
