@@ -912,7 +912,7 @@ impl CommercePort for CommerceOrderPort {
         let create_sku = CreateProductSkuCommand {
             actor: self.owner_user_id.clone(),
             tenant_id: self.tenant_id.clone(),
-            organization_id,
+            organization_id: organization_id.clone(),
             spu_id: spu.id.to_string(),
             sku_no: sku_no.clone(),
             locale: None,
