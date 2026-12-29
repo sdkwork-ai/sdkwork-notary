@@ -75,12 +75,12 @@
   },
   "surfaces": {
     "sdkwork-notary-h5": {
-      "deployApplicationId": "390908960376360960",
-      "deployApplicationUuid": "a86eb88d-d0db-4914-b49f-f65d66e71ffe"
+      "deployApplicationId": "396342537930936320",
+      "deployApplicationUuid": "7680fec2-cad4-42f5-8a45-65b834de798c"
     },
     "sdkwork-notary-pc": {
-      "deployApplicationId": "390908961726926848",
-      "deployApplicationUuid": "28f9c002-cd09-4440-ac16-2208412b7dea"
+      "deployApplicationId": "396348343069970432",
+      "deployApplicationUuid": "35e17a89-04ee-45a7-af5f-e183592a9767"
     }
   },
   "tokens": {
@@ -90,7 +90,7 @@
     "ownershipScope": "TENANT"
   },
   "repository": {
-    "deployApplicationId": "390908960099536896",
-    "deployApplicationUuid": "9476abbb-7afe-42b5-aeab-e02a37447b73"
+    "deployApplicationId": "396342532021161984",
+    "deployApplicationUuid": "d36fbdaa-a076-40df-8999-54a91bf027a2"
   }
 }

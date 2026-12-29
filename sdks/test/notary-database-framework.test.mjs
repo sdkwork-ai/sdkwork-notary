@@ -71,17 +71,19 @@ test("notary database module uses the initialization baseline before post-GA mig
   }
 });
 
-test("notary seed manifest declares locale version and empty active locale set", () => {
+test("notary seed manifest declares locale version and empty active locale sets", () => {
   const manifest = readJson("database/seeds/seed.manifest.json");
   assert.equal(manifest.i18nVersion, "1.0.0");
   assert.equal(manifest.defaultLocale, "zh-CN");
   assert.equal(manifest.fallbackLocale, "zh-CN");
-  assert.deepEqual(manifest.activeLocales, ["zh-CN"]);
-  assert.deepEqual(manifest.localeSets["zh-CN"].files, []);
-  assert.equal(
-    manifest.localeSets["zh-CN"].checksum,
-    "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  );
+  assert.deepEqual(manifest.activeLocales, ["zh-CN", "en-US"]);
+  for (const locale of manifest.activeLocales) {
+    assert.deepEqual(manifest.localeSets[locale].files, []);
+    assert.equal(
+      manifest.localeSets[locale].checksum,
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    );
+  }
 });
 
 test("notary integration fixtures are dev/test-only, idempotent, and owner-bounded", () => {

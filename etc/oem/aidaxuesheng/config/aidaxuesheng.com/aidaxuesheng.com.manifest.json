@@ -4,7 +4,7 @@
   "oem": {
     "key": "aidaxuesheng",
     "domain": "aidaxuesheng.com",
-    "bindingSha256": "cd1421f5f32ce7fdc16fe92007dcbf64019257bd930495468238a8699aabdbe4",
+    "bindingSha256": "feb7c5aedd1db0fbd567f61c89d8099eb2f4c9de3d54178d34ec1f3f83f79a6a",
     "bindingPath": "etc/oem/aidaxuesheng/oem.json"
   },
   "files": [
@@ -13,7 +13,7 @@
       "format": "vite",
       "profileId": "cloud.demo",
       "runtimeTarget": "browser",
-      "sha256": "c4b4fe4638256f11c74b10fd1cf377eafa2c92c0e67f02b7fd0b38628885e127",
+      "sha256": "9eae3c9faaef946df744857d7917f1c1377a72f577ed0a7b4ff33bd6a5316114",
       "surfaceId": "sdkwork-notary-h5"
     },
     {
@@ -21,7 +21,7 @@
       "format": "vite",
       "profileId": "cloud.development",
       "runtimeTarget": "browser",
-      "sha256": "589713e82514636b61a51e41b50a3bd16aba2668e83c8a913052d1edb562f9c8",
+      "sha256": "2a9beaa8c0667484e9634840d040f1673904c5979e627cdc8a2f559172725aec",
       "surfaceId": "sdkwork-notary-h5"
     },
     {
@@ -29,7 +29,7 @@
       "format": "vite",
       "profileId": "cloud.production",
       "runtimeTarget": "browser",
-      "sha256": "eaa7d25a9d1167f793afbff147c49cbd76d04bf790424b911dcd0e693aa24b87",
+      "sha256": "fa7db073459b945cfa9e4d5dd09adb217b95b5595b614dfa4c198f369152ac8d",
       "surfaceId": "sdkwork-notary-h5"
     },
     {
@@ -37,7 +37,7 @@
       "format": "vite",
       "profileId": "cloud.staging",
       "runtimeTarget": "browser",
-      "sha256": "65606249ada90128b62994b615cab388f3e322f14829884d8638343ee625d9de",
+      "sha256": "f7a5b7cb2caec9875583599329f27fc19142dadcca42b63d3e9ae6cc7079caa0",
       "surfaceId": "sdkwork-notary-h5"
     },
     {
@@ -45,7 +45,7 @@
       "format": "vite",
       "profileId": "cloud.test",
       "runtimeTarget": "browser",
-      "sha256": "fd197f6116eba8f0ff4a5b7e1455a1914552581411182f179d52c0bb38931353",
+      "sha256": "fa0384b6603b25b26530a24478f2764ccbafc798082e06419967cd15209e1711",
       "surfaceId": "sdkwork-notary-h5"
     },
     {
@@ -53,7 +53,7 @@
       "format": "vite",
       "profileId": "standalone.demo",
       "runtimeTarget": "browser",
-      "sha256": "1bb5a64282635b0b8486fd23513ac606dd2491e082602d71afa122a2797e0858",
+      "sha256": "fee76e591c35f561e7e2f4351796534bcac1563c682fa807aa9ec8977ed55334",
       "surfaceId": "sdkwork-notary-h5"
     },
     {
@@ -61,7 +61,7 @@
       "format": "vite",
       "profileId": "standalone.development",
       "runtimeTarget": "browser",
-      "sha256": "c76b27919ffb8ff18b6806b81d87add02799e3b6fdaf31d039202628d8c17b67",
+      "sha256": "dd0477ab4363aa58d5bce3435615e96774596a788cbfbc09436f62a81aedbc9c",
       "surfaceId": "sdkwork-notary-h5"
     },
     {
@@ -69,7 +69,7 @@
       "format": "vite",
       "profileId": "standalone.production",
       "runtimeTarget": "browser",
-      "sha256": "593874c1dc0012064428ce86ef7003ae3fb5a9666f75f358163c7b07ebe05c81",
+      "sha256": "3081601001e2d6236f61b5ed02215f8713857fa9f015072002188caa71304e56",
       "surfaceId": "sdkwork-notary-h5"
     },
     {
@@ -77,7 +77,7 @@
       "format": "vite",
       "profileId": "standalone.staging",
       "runtimeTarget": "browser",
-      "sha256": "6f93a0e6bfc46b144da2659c3df75b0e676a8908718aaaa35f96f6ac642666ad",
+      "sha256": "7fc32fce61016b7eaf196a8c8ca1ecbd18c690eb0bb066eda80f6bcccceb05c6",
       "surfaceId": "sdkwork-notary-h5"
     },
     {
@@ -85,7 +85,7 @@
       "format": "vite",
       "profileId": "standalone.test",
       "runtimeTarget": "browser",
-      "sha256": "4722c17f99b028036a5ae994e96089f8a4ca4fcb1fa7308f3aea74acad6898e6",
+      "sha256": "996d603a9a613ed6765c78e783e47f04fd34ce151e262a2a0fb6bab63e83f981",
       "surfaceId": "sdkwork-notary-h5"
     },
     {
@@ -93,7 +93,7 @@
       "format": "vite",
       "profileId": "cloud.demo",
       "runtimeTarget": "browser",
-      "sha256": "985c8255b6791621038f0e6bffcab7d37aeffcc93d6e98eea0cf201df97f8f5f",
+      "sha256": "b039c9f2796467ce83e5331b2302e10d5dc158eb9eabe7e1f19d08da6752c233",
       "surfaceId": "sdkwork-notary-pc"
     },
     {
@@ -101,7 +101,7 @@
       "format": "vite",
       "profileId": "cloud.development",
       "runtimeTarget": "browser",
-      "sha256": "a74650ad88a368a86f138e4f8753b1b01969d81004134246ae81e39e7012168b",
+      "sha256": "de0a7c1558c68f161c375d66b99a0ce31dc7af0cd3611b0f7946256618e430fd",
       "surfaceId": "sdkwork-notary-pc"
     },
     {
@@ -109,7 +109,7 @@
       "format": "vite",
       "profileId": "cloud.production",
       "runtimeTarget": "browser",
-      "sha256": "b512b140374bcba8de6340e6f512a213b1b95e6cab4b0f1ff5d9c13dd9813585",
+      "sha256": "a6e8acd36eb411f0f101b142d589e50d1db926b707173f520ae8f406bba665c5",
       "surfaceId": "sdkwork-notary-pc"
     },
     {
@@ -117,7 +117,7 @@
       "format": "vite",
       "profileId": "cloud.staging",
       "runtimeTarget": "browser",
-      "sha256": "075dd2072410f451b889281c0b3885586a859db92ca54b9bbe643c7d2a2352b0",
+      "sha256": "7aa55e0f865aadb5d31b8cd4240a08ec41ca94ec191dc9c21e12bdb6be51b4af",
       "surfaceId": "sdkwork-notary-pc"
     },
     {
@@ -125,7 +125,7 @@
       "format": "vite",
       "profileId": "cloud.test",
       "runtimeTarget": "browser",
-      "sha256": "678fe7f2b15a98004f45ba671b0a1fa4775aeb13b5203f76bd68087df3a73569",
+      "sha256": "07ce1bff262e73141043c31c51ae2d6db21ce4c3453f852a281ef759a7d3ea83",
       "surfaceId": "sdkwork-notary-pc"
     },
     {
@@ -133,7 +133,7 @@
       "format": "vite",
       "profileId": "standalone.demo",
       "runtimeTarget": "browser",
-      "sha256": "69943daa957cdd316ec917d4bd8811ac44c37e622e3b2237f50791c33f87dab5",
+      "sha256": "8f989369a4f639614c54a1947fa0732f586a132c9c5646a583c2a93d6ef06383",
       "surfaceId": "sdkwork-notary-pc"
     },
     {
@@ -141,7 +141,7 @@
       "format": "vite",
       "profileId": "standalone.development",
       "runtimeTarget": "browser",
-      "sha256": "b325e746f935f465b572f22d2c159c79bddef50256d1708e7a7052d5a1184b17",
+      "sha256": "f914e342bc3f30e793bba33f79dd4758537175dd7427549a9e9ea6f923ace8ce",
       "surfaceId": "sdkwork-notary-pc"
     },
     {
@@ -149,7 +149,7 @@
       "format": "vite",
       "profileId": "standalone.production",
       "runtimeTarget": "browser",
-      "sha256": "7697e3baedb54c43826dfdd6cc6ca1e72ac6eb0e5a0e5d009cd6c8eb933cee58",
+      "sha256": "a13788025d52539509abaf7b561162ff5a0ede14f89450ff0af8bd1ce2f26fcb",
       "surfaceId": "sdkwork-notary-pc"
     },
     {
@@ -157,7 +157,7 @@
       "format": "vite",
       "profileId": "standalone.staging",
       "runtimeTarget": "browser",
-      "sha256": "1b307c62235b4e4d85211d21ef586c1f2c0447be0a580c7ab40f034b25eb383e",
+      "sha256": "9a5a539708f8ae863aca139b8203831148df65518e0589a27be8585974a79687",
       "surfaceId": "sdkwork-notary-pc"
     },
     {
@@ -165,7 +165,7 @@
       "format": "vite",
       "profileId": "standalone.test",
       "runtimeTarget": "browser",
-      "sha256": "9b28103b4aa8f94ac91614808d7f95929b14496964fbb6ffec4f437c4501bf2a",
+      "sha256": "f06faca4af136eb759eb5ab8aac17663930b53bfae19ca60ee7deeae928844f8",
       "surfaceId": "sdkwork-notary-pc"
     }
   ]
