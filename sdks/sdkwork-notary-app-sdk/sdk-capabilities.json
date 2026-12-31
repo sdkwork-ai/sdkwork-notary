@@ -1,0 +1,456 @@
+{
+  "schemaVersion": 1,
+  "kind": "sdkwork.sdk.capabilities",
+  "templateVersion": "1",
+  "sourceFingerprint": "sha256:589609f4554b9a25cb7bf070d6eef14bcef5875fd502f7cab45f42d23fca21f7",
+  "generatedBy": "sdkwork-specs/tools/sync-sdk-docs.mjs",
+  "sdkFamily": "sdkwork-notary-app-sdk",
+  "sdkName": "sdkwork-notary-app-sdk",
+  "title": "SDKWork Notary App API SDK",
+  "sdkOwner": "sdkwork-notary",
+  "apiAuthority": "sdkwork-notary.app",
+  "apiPrefix": "/app/v3/api",
+  "surface": "app-api",
+  "protocol": "http-openapi",
+  "authModes": [
+    "dual-token"
+  ],
+  "primaryClient": null,
+  "packageName": "@sdkwork/notary-app-sdk",
+  "languages": [
+    {
+      "language": "typescript",
+      "packageName": "@sdkwork/notary-app-sdk",
+      "transportPackageName": "sdkwork-notary-app-sdk-generated-typescript",
+      "workspace": "sdkwork-notary-app-sdk-typescript",
+      "generatedOutput": "sdkwork-notary-app-sdk-typescript/generated/server-openapi",
+      "generatedReadme": "sdkwork-notary-app-sdk-typescript/generated/server-openapi/README.md",
+      "install": "npm install @sdkwork/notary-app-sdk",
+      "status": "materialized",
+      "version": null
+    },
+    {
+      "language": "python",
+      "packageName": "sdkwork-notary-app-sdk",
+      "transportPackageName": "sdkwork-notary-app-sdk-generated-typescript",
+      "workspace": "sdkwork-notary-app-sdk-python",
+      "generatedOutput": "sdkwork-notary-app-sdk-python/generated/server-openapi",
+      "generatedReadme": null,
+      "install": "pip install sdkwork-notary-app-sdk",
+      "status": "declared",
+      "version": null
+    },
+    {
+      "language": "go",
+      "packageName": "github.com/sdkwork/sdkwork-notary-app-sdk",
+      "transportPackageName": "sdkwork-notary-app-sdk-generated-typescript",
+      "workspace": "sdkwork-notary-app-sdk-go",
+      "generatedOutput": "sdkwork-notary-app-sdk-go/generated/server-openapi",
+      "generatedReadme": null,
+      "install": "go get github.com/sdkwork/sdkwork-notary-app-sdk",
+      "status": "declared",
+      "version": null
+    },
+    {
+      "language": "java",
+      "packageName": "com.sdkwork:sdkwork-notary-app-sdk",
+      "transportPackageName": "sdkwork-notary-app-sdk-generated-typescript",
+      "workspace": "sdkwork-notary-app-sdk-java",
+      "generatedOutput": "sdkwork-notary-app-sdk-java/generated/server-openapi",
+      "generatedReadme": null,
+      "install": "mvn dependency:get -Dartifact=com.sdkwork:sdkwork-notary-app-sdk:LATEST",
+      "status": "declared",
+      "version": null
+    },
+    {
+      "language": "rust",
+      "packageName": "sdkwork-notary-app-sdk",
+      "transportPackageName": "sdkwork-notary-app-sdk-generated-typescript",
+      "workspace": "sdkwork-notary-app-sdk-rust",
+      "generatedOutput": "sdkwork-notary-app-sdk-rust/generated/server-openapi",
+      "generatedReadme": null,
+      "install": "cargo add sdkwork-notary-app-sdk",
+      "status": "declared",
+      "version": null
+    }
+  ],
+  "resources": [
+    {
+      "name": "notary.access",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "access.retrieve",
+          "callPath": "notary.access.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/notary/access",
+          "auth": "dual-token",
+          "summary": "Retrieve current notary business access"
+        }
+      ]
+    },
+    {
+      "name": "notary.cases",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "cases.list",
+          "callPath": "notary.cases.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/notary/cases",
+          "auth": "dual-token",
+          "summary": "List notary cases"
+        },
+        {
+          "operationId": "cases.create",
+          "callPath": "notary.cases.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/app/v3/api/notary/cases",
+          "auth": "dual-token",
+          "summary": "Create a notary case through Order checkout and a Drive notary folder"
+        },
+        {
+          "operationId": "cases.retrieve",
+          "callPath": "notary.cases.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/notary/cases/{caseId}",
+          "auth": "dual-token",
+          "summary": "Retrieve a notary case"
+        },
+        {
+          "operationId": "cases.update",
+          "callPath": "notary.cases.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/app/v3/api/notary/cases/{caseId}",
+          "auth": "dual-token",
+          "summary": "Update mutable notary case fields"
+        }
+      ]
+    },
+    {
+      "name": "notary.cases.acceptances",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "cases.acceptances.create",
+          "callPath": "notary.cases.acceptances.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/app/v3/api/notary/cases/{caseId}/acceptances",
+          "auth": "dual-token",
+          "summary": "Accept a paid, non-terminal notary case"
+        }
+      ]
+    },
+    {
+      "name": "notary.cases.assignments",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "cases.assignments.create",
+          "callPath": "notary.cases.assignments.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/app/v3/api/notary/cases/{caseId}/assignments",
+          "auth": "dual-token",
+          "summary": "Assign an IAM organization member to a notary case"
+        }
+      ]
+    },
+    {
+      "name": "notary.cases.completions",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "cases.completions.create",
+          "callPath": "notary.cases.completions.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/app/v3/api/notary/cases/{caseId}/completions",
+          "auth": "dual-token",
+          "summary": "Complete a notary case"
+        }
+      ]
+    },
+    {
+      "name": "notary.cases.downloadPackages",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "cases.downloadPackages.create",
+          "callPath": "notary.cases.downloadPackages.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/app/v3/api/notary/cases/{caseId}/download_packages",
+          "auth": "dual-token",
+          "summary": "Create a Drive-backed download package for case files"
+        }
+      ]
+    },
+    {
+      "name": "notary.cases.events",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "cases.events.list",
+          "callPath": "notary.cases.events.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/notary/cases/{caseId}/events",
+          "auth": "dual-token",
+          "summary": "List case timeline events"
+        }
+      ]
+    },
+    {
+      "name": "notary.cases.files",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "cases.files.list",
+          "callPath": "notary.cases.files.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/notary/cases/{caseId}/files",
+          "auth": "dual-token",
+          "summary": "List Drive-backed files in a notary case folder"
+        },
+        {
+          "operationId": "cases.files.create",
+          "callPath": "notary.cases.files.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/app/v3/api/notary/cases/{caseId}/files",
+          "auth": "dual-token",
+          "summary": "Attach a Drive node to a notary case through Drive node properties"
+        }
+      ]
+    },
+    {
+      "name": "notary.cases.parties",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "cases.parties.list",
+          "callPath": "notary.cases.parties.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/notary/cases/{caseId}/parties",
+          "auth": "dual-token",
+          "summary": "List parties for a case"
+        },
+        {
+          "operationId": "cases.parties.create",
+          "callPath": "notary.cases.parties.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/app/v3/api/notary/cases/{caseId}/parties",
+          "auth": "dual-token",
+          "summary": "Create a party for a case"
+        },
+        {
+          "operationId": "cases.parties.update",
+          "callPath": "notary.cases.parties.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/app/v3/api/notary/cases/{caseId}/parties/{partyId}",
+          "auth": "dual-token",
+          "summary": "Update party information"
+        },
+        {
+          "operationId": "cases.parties.delete",
+          "callPath": "notary.cases.parties.delete",
+          "action": "delete",
+          "httpMethod": "DELETE",
+          "path": "/app/v3/api/notary/cases/{caseId}/parties/{partyId}",
+          "auth": "dual-token",
+          "summary": "Remove a party from a case"
+        }
+      ]
+    },
+    {
+      "name": "notary.cases.parties.signatureInvites",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "cases.parties.signatureInvites.create",
+          "callPath": "notary.cases.parties.signatureInvites.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/app/v3/api/notary/cases/{caseId}/parties/{partyId}/signature_invites",
+          "auth": "dual-token",
+          "summary": "Create a mobile signature invite for a notary party"
+        }
+      ]
+    },
+    {
+      "name": "notary.cases.parties.signatures",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "cases.parties.signatures.create",
+          "callPath": "notary.cases.parties.signatures.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/app/v3/api/notary/cases/{caseId}/parties/{partyId}/signatures",
+          "auth": "dual-token",
+          "summary": "Attach a Drive-backed signature node to a party"
+        }
+      ]
+    },
+    {
+      "name": "notary.cases.parties.videoInvites",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "cases.parties.videoInvites.create",
+          "callPath": "notary.cases.parties.videoInvites.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/app/v3/api/notary/cases/{caseId}/parties/{partyId}/video_invites",
+          "auth": "dual-token",
+          "summary": "Create a video verification invite for a notary party"
+        }
+      ]
+    },
+    {
+      "name": "notary.cases.rejections",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "cases.rejections.create",
+          "callPath": "notary.cases.rejections.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/app/v3/api/notary/cases/{caseId}/rejections",
+          "auth": "dual-token",
+          "summary": "Reject a notary case"
+        }
+      ]
+    },
+    {
+      "name": "notary.dashboard.statistics",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "dashboard.statistics.retrieve",
+          "callPath": "notary.dashboard.statistics.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/notary/dashboard/statistics",
+          "auth": "dual-token",
+          "summary": "Retrieve notary dashboard statistics"
+        }
+      ]
+    },
+    {
+      "name": "notary.matters",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "matters.list",
+          "callPath": "notary.matters.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/notary/matters",
+          "auth": "dual-token",
+          "summary": "List active SKU-backed notary matters"
+        }
+      ]
+    },
+    {
+      "name": "notary.reports.monthly",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "reports.monthly.retrieve",
+          "callPath": "notary.reports.monthly.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/notary/reports/monthly",
+          "auth": "dual-token",
+          "summary": "Download monthly business report"
+        }
+      ]
+    },
+    {
+      "name": "notary.staff",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "staff.list",
+          "callPath": "notary.staff.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/notary/staff",
+          "auth": "dual-token",
+          "summary": "List IAM organization members enabled for notary business"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "workspace": "sdkwork-iam-app-sdk",
+      "role": "appbase-app-capability",
+      "required": true,
+      "apiAuthority": "sdkwork-iam-app-api",
+      "apiPrefix": "/app/v3/api",
+      "packageByLanguage": {
+        "typescript": "@sdkwork/iam-app-sdk",
+        "rust": "sdkwork-iam-app-sdk",
+        "java": "com.sdkwork:sdkwork-iam-app-sdk",
+        "python": "sdkwork-iam-app-sdk",
+        "go": "github.com/sdkwork/sdkwork-iam-app-sdk"
+      }
+    },
+    {
+      "workspace": "sdkwork-drive-app-sdk",
+      "role": "drive-app-capability",
+      "required": true,
+      "apiAuthority": "sdkwork-drive.app",
+      "apiPrefix": "/app/v3/api",
+      "packageByLanguage": {
+        "typescript": "@sdkwork/drive-app-sdk",
+        "rust": "sdkwork-drive-app-sdk",
+        "java": "com.sdkwork:sdkwork-drive-app-sdk",
+        "python": "sdkwork-drive-app-sdk",
+        "go": "github.com/sdkwork/sdkwork-drive-app-sdk"
+      }
+    }
+  ],
+  "docs": {
+    "readme": "README.md",
+    "agents": "AGENTS.md",
+    "capabilities": "sdk-capabilities.json",
+    "skill": "skills/notary-app-sdk-integration/SKILL.md",
+    "repoIndex": "sdks/README.md",
+    "generatedReadmes": [
+      "sdkwork-notary-app-sdk-typescript/generated/server-openapi/README.md"
+    ]
+  },
+  "regenerate": {
+    "generate": "node sdks/sdkwork-notary-app-sdk/bin/generate-sdk.mjs",
+    "syncDocs": "node ../sdkwork-specs/tools/sync-sdk-docs.mjs --repo .",
+    "checkDocs": "node ../sdkwork-specs/tools/check-sdk-docs-standard.mjs --repo .",
+    "verify": [
+      "pnpm test"
+    ]
+  },
+  "constraints": [
+    "no-raw-http-for-missing-methods",
+    "no-generated-output-edits",
+    "no-local-dto-forks",
+    "no-manual-auth-headers",
+    "no-tenant-selector-parameters",
+    "no-client-generated-trace-id",
+    "no-dependency-api-regeneration",
+    "no-backend-sdk-outside-backend-admin",
+    "no-hardcoded-credentials"
+  ]
+}

@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "kind": "sdkwork.sdk.capabilities",
+  "templateVersion": "1",
+  "sourceFingerprint": "sha256:7ae4608fb0819ede610db189d3089d3c3224f68c32c8bb4fb50a0962a16183be",
+  "generatedBy": "sdkwork-specs/tools/sync-sdk-docs.mjs",
+  "sdkFamily": "sdkwork-notary-backend-sdk",
+  "sdkName": "sdkwork-notary-backend-sdk",
+  "title": "SDKWork Notary Backend API SDK",
+  "sdkOwner": "sdkwork-notary",
+  "apiAuthority": "sdkwork-notary.backend",
+  "apiPrefix": "/backend/v3/api",
+  "surface": "backend-api",
+  "protocol": "http-openapi",
+  "authModes": [
+    "dual-token"
+  ],
+  "primaryClient": null,
+  "packageName": "@sdkwork/notary-backend-sdk",
+  "languages": [
+    {
+      "language": "typescript",
+      "packageName": "@sdkwork/notary-backend-sdk",
+      "transportPackageName": "sdkwork-notary-backend-sdk-generated-typescript",
+      "workspace": "sdkwork-notary-backend-sdk-typescript",
+      "generatedOutput": "sdkwork-notary-backend-sdk-typescript/generated/server-openapi",
+      "generatedReadme": "sdkwork-notary-backend-sdk-typescript/generated/server-openapi/README.md",
+      "install": "npm install @sdkwork/notary-backend-sdk",
+      "status": "materialized",
+      "version": null
+    },
+    {
+      "language": "python",
+      "packageName": "sdkwork-notary-backend-sdk",
+      "transportPackageName": "sdkwork-notary-backend-sdk-generated-typescript",
+      "workspace": "sdkwork-notary-backend-sdk-python",
+      "generatedOutput": "sdkwork-notary-backend-sdk-python/generated/server-openapi",
+      "generatedReadme": null,
+      "install": "pip install sdkwork-notary-backend-sdk",
+      "status": "declared",
+      "version": null
+    },
+    {
+      "language": "go",
+      "packageName": "github.com/sdkwork/sdkwork-notary-backend-sdk",
+      "transportPackageName": "sdkwork-notary-backend-sdk-generated-typescript",
+      "workspace": "sdkwork-notary-backend-sdk-go",
+      "generatedOutput": "sdkwork-notary-backend-sdk-go/generated/server-openapi",
+      "generatedReadme": null,
+      "install": "go get github.com/sdkwork/sdkwork-notary-backend-sdk",
+      "status": "declared",
+      "version": null
+    },
+    {
+      "language": "java",
+      "packageName": "com.sdkwork:sdkwork-notary-backend-sdk",
+      "transportPackageName": "sdkwork-notary-backend-sdk-generated-typescript",
+      "workspace": "sdkwork-notary-backend-sdk-java",
+      "generatedOutput": "sdkwork-notary-backend-sdk-java/generated/server-openapi",
+      "generatedReadme": null,
+      "install": "mvn dependency:get -Dartifact=com.sdkwork:sdkwork-notary-backend-sdk:LATEST",
+      "status": "declared",
+      "version": null
+    },
+    {
+      "language": "rust",
+      "packageName": "sdkwork-notary-backend-sdk",
+      "transportPackageName": "sdkwork-notary-backend-sdk-generated-typescript",
+      "workspace": "sdkwork-notary-backend-sdk-rust",
+      "generatedOutput": "sdkwork-notary-backend-sdk-rust/generated/server-openapi",
+      "generatedReadme": null,
+      "install": "cargo add sdkwork-notary-backend-sdk",
+      "status": "declared",
+      "version": null
+    }
+  ],
+  "resources": [
+    {
+      "name": "notary.cases.assignments",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "cases.assignments.create",
+          "callPath": "notary.cases.assignments.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/notary/cases/{caseId}/assignments",
+          "auth": "dual-token",
+          "summary": "Assign an IAM organization member to a notary case"
+        },
+        {
+          "operationId": "cases.assignments.delete",
+          "callPath": "notary.cases.assignments.delete",
+          "action": "delete",
+          "httpMethod": "DELETE",
+          "path": "/backend/v3/api/notary/cases/{caseId}/assignments/{assignmentId}",
+          "auth": "dual-token",
+          "summary": "Release a case assignment"
+        }
+      ]
+    },
+    {
+      "name": "notary.cases.management",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "cases.management.list",
+          "callPath": "notary.cases.management.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/notary/cases",
+          "auth": "dual-token",
+          "summary": "List notary cases for operators"
+        },
+        {
+          "operationId": "cases.management.retrieve",
+          "callPath": "notary.cases.management.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/notary/cases/{caseId}",
+          "auth": "dual-token",
+          "summary": "Retrieve operator notary case detail"
+        }
+      ]
+    },
+    {
+      "name": "notary.matters",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "matters.create",
+          "callPath": "notary.matters.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/notary/matters",
+          "auth": "dual-token",
+          "summary": "Create a notary matter through the Merchandise one-SPU/one-SKU model"
+        },
+        {
+          "operationId": "matters.update",
+          "callPath": "notary.matters.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/notary/matters/{skuId}",
+          "auth": "dual-token",
+          "summary": "Update a SKU-backed notary matter"
+        }
+      ]
+    },
+    {
+      "name": "notary.matters.management",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "matters.management.list",
+          "callPath": "notary.matters.management.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/notary/matters",
+          "auth": "dual-token",
+          "summary": "List SKU-backed notary matters"
+        }
+      ]
+    },
+    {
+      "name": "notary.organizationProfiles",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "organizationProfiles.list",
+          "callPath": "notary.organizationProfiles.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/notary/organization_profiles",
+          "auth": "dual-token",
+          "summary": "List notary organization profiles"
+        },
+        {
+          "operationId": "organizationProfiles.create",
+          "callPath": "notary.organizationProfiles.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/notary/organization_profiles",
+          "auth": "dual-token",
+          "summary": "Open notary business for an enterprise-verified organization"
+        },
+        {
+          "operationId": "organizationProfiles.retrieve",
+          "callPath": "notary.organizationProfiles.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/notary/organization_profiles/{organizationProfileId}",
+          "auth": "dual-token",
+          "summary": "Retrieve a notary organization profile"
+        },
+        {
+          "operationId": "organizationProfiles.update",
+          "callPath": "notary.organizationProfiles.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/notary/organization_profiles/{organizationProfileId}",
+          "auth": "dual-token",
+          "summary": "Update notary organization profile settings or status"
+        }
+      ]
+    },
+    {
+      "name": "notary.reports.caseSummary",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "reports.caseSummary.retrieve",
+          "callPath": "notary.reports.caseSummary.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/notary/reports/case_summary",
+          "auth": "dual-token",
+          "summary": "Retrieve notary case summary report"
+        }
+      ]
+    },
+    {
+      "name": "notary.staff",
+      "tag": "notary",
+      "operations": [
+        {
+          "operationId": "staff.list",
+          "callPath": "notary.staff.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/notary/staff",
+          "auth": "dual-token",
+          "summary": "List IAM organization members enabled for notary business"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "workspace": "sdkwork-iam-backend-sdk",
+      "role": "appbase-backend-management-capability",
+      "required": true,
+      "apiAuthority": "sdkwork-iam-backend-api",
+      "apiPrefix": "/backend/v3/api",
+      "packageByLanguage": {
+        "typescript": "@sdkwork/iam-backend-sdk",
+        "rust": "sdkwork-iam-backend-sdk",
+        "java": "com.sdkwork:sdkwork-iam-backend-sdk",
+        "python": "sdkwork-iam-backend-sdk",
+        "go": "github.com/sdkwork/sdkwork-iam-backend-sdk"
+      }
+    },
+    {
+      "workspace": "sdkwork-drive-backend-sdk",
+      "role": "drive-backend-management-capability",
+      "required": true,
+      "apiAuthority": "sdkwork-drive.backend",
+      "apiPrefix": "/backend/v3/api",
+      "packageByLanguage": {
+        "typescript": "@sdkwork/drive-backend-sdk",
+        "rust": "sdkwork-drive-backend-sdk",
+        "java": "com.sdkwork:sdkwork-drive-backend-sdk",
+        "python": "sdkwork-drive-backend-sdk",
+        "go": "github.com/sdkwork/sdkwork-drive-backend-sdk"
+      }
+    }
+  ],
+  "docs": {
+    "readme": "README.md",
+    "agents": "AGENTS.md",
+    "capabilities": "sdk-capabilities.json",
+    "skill": "skills/notary-backend-sdk-integration/SKILL.md",
+    "repoIndex": "sdks/README.md",
+    "generatedReadmes": [
+      "sdkwork-notary-backend-sdk-typescript/generated/server-openapi/README.md"
+    ]
+  },
+  "regenerate": {
+    "generate": "node sdks/sdkwork-notary-backend-sdk/bin/generate-sdk.mjs",
+    "syncDocs": "node ../sdkwork-specs/tools/sync-sdk-docs.mjs --repo .",
+    "checkDocs": "node ../sdkwork-specs/tools/check-sdk-docs-standard.mjs --repo .",
+    "verify": [
+      "pnpm test"
+    ]
+  },
+  "constraints": [
+    "no-raw-http-for-missing-methods",
+    "no-generated-output-edits",
+    "no-local-dto-forks",
+    "no-manual-auth-headers",
+    "no-tenant-selector-parameters",
+    "no-client-generated-trace-id",
+    "no-dependency-api-regeneration",
+    "no-backend-sdk-outside-backend-admin",
+    "no-hardcoded-credentials"
+  ]
+}
