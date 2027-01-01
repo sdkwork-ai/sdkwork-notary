@@ -8,6 +8,7 @@
     "@sdkwork/app-topology": "workspace:*"
   },
   "scripts": {
+    "prod": "node ../sdkwork-specs/tools/oem-browser-online-dev.mjs --root . --deployment-profile cloud --environment production",
     "stop": "pnpm exec sdkwork-app stop",
     "dev": "pnpm dev:standalone",
     "admin:token:ensure": "node ../sdkwork-iam/scripts/dev/ensure-repo-bootstrap-access-token.mjs --repo-root .",
